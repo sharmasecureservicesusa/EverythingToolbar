@@ -117,26 +117,14 @@
   <resheader name="writer">
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
-  <data name="ButtonClose" xml:space="preserve">
-    <value>تاقاش</value>
-  </data>
-  <data name="CheckboxEnable" xml:space="preserve">
-    <value>قوزغىتىش</value>
-  </data>
-  <data name="CheckboxHide" xml:space="preserve">
-    <value>يوشۇرۇش</value>
-  </data>
   <data name="ContextMenuQuit" xml:space="preserve">
     <value>چېكىنىش</value>
   </data>
-  <data name="ContextMenuRunSetupAssistant" xml:space="preserve">
-    <value>تەڭشەش ياردەمچىسىنى قوزغىتىش...</value>
+  <data name="ContextMenuSettings" xml:space="preserve">
+    <value>تەڭشەكلەر...</value>
   </data>
-  <data name="SetupAssistantSecondStepText" xml:space="preserve">
-    <value>To pin EverythingToolbar to the taskbar right click its icon and select 'Pin to taskbar'.</value>
-  </data>
-  <data name="SetupAssistantSecondStepTitle" xml:space="preserve">
-    <value>ۋەزىپە بالدىقىغا مىخلاش</value>
+  <data name="SetupAssistantPinToTaskbarHelp" xml:space="preserve">
+    <value>EverythingToolbar نى ۋەزىپە تىزىملىكىگە مۇقىملاشتۇرۇڭ ، ئۇنىڭ ئايكونسىغا مائوسنىڭ ئوڭ كونۇپكىسىنى بېسىپ « ۋەزىپە تىزىملىكىگە مۇقىملاشتۇرۇش » نى تاللاڭ.</value>
   </data>
   <data name="SetupAssistantRestartExplorerDialogText" xml:space="preserve">
     <value>An explorer restart is required to update the taskbar icon. Would you like to restart it now?</value>
@@ -144,25 +132,64 @@
   <data name="SetupAssistantRestartExplorerDialogTitle" xml:space="preserve">
     <value>ھۆججەت كۆرگۈچنى قايتا قوزغىتىش</value>
   </data>
-  <data name="SetupAssistantThirdStepText" xml:space="preserve">
-    <value>Optionally the original Windows search icon can be hidden.</value>
-  </data>
-  <data name="SetupAssistantThirdStepTitle" xml:space="preserve">
-    <value>3. Hide Windows search</value>
-  </data>
-  <data name="SetupAssistantFourthStepText" xml:space="preserve">
-    <value>It is recommended to start EverythingToolbar automatically on system startup.</value>
-  </data>
-  <data name="SetupAssistantFourthStepTitle" xml:space="preserve">
-    <value>ئۆزلۈكىدىن قوزغىلىشنى سەپلەش</value>
-  </data>
   <data name="SetupAssistantTitle" xml:space="preserve">
     <value>EverythingToolbar تەڭشەش ياردەمچىسى</value>
   </data>
-  <data name="SetupAssistantFirstStepText" xml:space="preserve">
-    <value>تۆۋەندىكى ۋەزىپە بالدىقى سىنبەلگىلىرىدىن بىرنى تاللاڭ:</value>
+  <data name="SetupAssistantExitWarningText" xml:space="preserve">
+    <value>Are you sure you want to exit the setup assistant? The tray icon will be enabled so you can still open EverythingToolbar's settings and set up taskbar integration later. You can also open search anytime with the keyboard shortcut.</value>
   </data>
-  <data name="SetupAssistantFirstStepTitle" xml:space="preserve">
-    <value>1. ۋەزىپە بالدىقى سىنبەلگىسى</value>
+  <data name="SetupAssistantExitWarningTitle" xml:space="preserve">
+    <value>Exit Setup Assistant</value>
+  </data>
+  <data name="SetupAssistantPinToTaskbar" xml:space="preserve">
+    <value>Pin to taskbar</value>
+  </data>
+  <data name="SetupAssistantPreferences" xml:space="preserve">
+    <value>Preferences</value>
+  </data>
+  <data name="SetupAssistantHideWindowsSearch" xml:space="preserve">
+    <value>Hide Windows search icon</value>
+  </data>
+  <data name="SetupAssistantHideWindowsSearchHelp" xml:space="preserve">
+    <value>Hides the original Windows search icon from the taskbar</value>
+  </data>
+  <data name="SetupAssistantEnableSystemTray" xml:space="preserve">
+    <value>Enable system tray icon</value>
+  </data>
+  <data name="SetupAssistantEnableSystemTrayHelp" xml:space="preserve">
+    <value>Enables the system tray icon for quick access to settings</value>
+  </data>
+  <data name="SetupAssistantTaskbarWindowAlternativeHelp" xml:space="preserve">
+    <value>Embeds a search box on the taskbar</value>
+  </data>
+  <data name="SetupAssistantEnableAutostart" xml:space="preserve">
+    <value>Enable autostart</value>
+  </data>
+  <data name="SetupAssistantEnableAutostartHelp" xml:space="preserve">
+    <value>Automatically starts EverythingToolbar when Windows starts</value>
+  </data>
+  <data name="SetupAssistantDone" xml:space="preserve">
+    <value>Done</value>
+  </data>
+  <data name="SetupAssistantChooseAccess" xml:space="preserve">
+    <value>Choose how to open EverythingToolbar</value>
+  </data>
+  <data name="SetupAssistantOr" xml:space="preserve">
+    <value>ياكى</value>
+  </data>
+  <data name="SetupAssistantTaskbarWindowOption" xml:space="preserve">
+    <value>Taskbar search box</value>
+  </data>
+  <data name="TrayIconDisableErrorMessage" xml:space="preserve">
+    <value>The system tray icon cannot be disabled when EverythingToolbar is neither pinned to the taskbar nor has the taskbar search box enabled. Please enable either first, or keep the system tray icon enabled to access settings.</value>
+  </data>
+  <data name="TrayIconDisableErrorTitle" xml:space="preserve">
+    <value>Cannot disable system tray icon</value>
+  </data>
+  <data name="TaskbarWindowDisabledTrayEnabledText" xml:space="preserve">
+    <value>The tray icon has been enabled so that EverythingToolbar remains accessible after disabling the taskbar search box.</value>
+  </data>
+  <data name="TaskbarWindowDisabledTrayEnabledTitle" xml:space="preserve">
+    <value>Tray icon enabled</value>
   </data>
 </root>

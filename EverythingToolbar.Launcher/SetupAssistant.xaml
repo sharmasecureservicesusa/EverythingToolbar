@@ -1,232 +1,305 @@
-﻿<Window x:Class="EverythingToolbar.Launcher.SetupAssistant"
-        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
-        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        xmlns:i="http://schemas.microsoft.com/xaml/behaviors"
-        xmlns:b="clr-namespace:EverythingToolbar.Behaviors;assembly=EverythingToolbar"
-        xmlns:properties="clr-namespace:EverythingToolbar.Launcher.Properties"
-        WindowStartupLocation="CenterScreen"
-        Height="410"
-        Background="Transparent"
-        WindowStyle="ToolWindow"
-        Title="{x:Static properties:Resources.SetupAssistantTitle}"
-        Closed="OnClosed"
-        Foreground="White"
-        Width="575">
+﻿<ui:FluentWindow
+  x:Class="EverythingToolbar.Launcher.SetupAssistant"
+  xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+  xmlns:b="clr-namespace:EverythingToolbar.Behaviors;assembly=EverythingToolbar"
+  xmlns:c="clr-namespace:EverythingToolbar.Converters;assembly=EverythingToolbar"
+  xmlns:controls="clr-namespace:EverythingToolbar.Controls;assembly=EverythingToolbar"
+  xmlns:i="http://schemas.microsoft.com/xaml/behaviors"
+  xmlns:properties="clr-namespace:EverythingToolbar.Launcher.Properties"
+  xmlns:sprops="clr-namespace:EverythingToolbar.Properties;assembly=EverythingToolbar"
+  xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+  Title="{x:Static properties:Resources.SetupAssistantTitle}"
+  Background="{DynamicResource ApplicationBackgroundBrush}"
+  Closed="OnClosed"
+  Closing="OnClosing"
+  ExtendsContentIntoTitleBar="True"
+  Foreground="{DynamicResource TextFillColorPrimaryBrush}"
+  ResizeMode="NoResize"
+  SizeToContent="Height"
+  Topmost="True"
+  WindowBackdropType="Mica"
+  WindowCornerPreference="Round"
+  WindowStartupLocation="CenterScreen">
+  <ui:FluentWindow.Resources>
+    <Storyboard x:Key="WiggleStoryboard">
+      <DoubleAnimationUsingKeyFrames
+        Storyboard.TargetName="WiggleTransform"
+        Storyboard.TargetProperty="X"
+        Duration="0:0:0.5">
+        <EasingDoubleKeyFrame KeyTime="0:0:0" Value="0" />
+        <EasingDoubleKeyFrame KeyTime="0:0:0.1" Value="15" />
+        <EasingDoubleKeyFrame KeyTime="0:0:0.2" Value="-15" />
+        <EasingDoubleKeyFrame KeyTime="0:0:0.3" Value="15" />
+        <EasingDoubleKeyFrame KeyTime="0:0:0.4" Value="-15" />
+        <EasingDoubleKeyFrame KeyTime="0:0:0.5" Value="0" />
+      </DoubleAnimationUsingKeyFrames>
+    </Storyboard>
+  </ui:FluentWindow.Resources>
 
-    <i:Interaction.Behaviors>
-        <b:MicaWindow />
-    </i:Interaction.Behaviors>
+  <i:Interaction.Behaviors>
+    <b:FlowDirectionAwareness />
+    <b:Themed Surface="AppWindow" />
+  </i:Interaction.Behaviors>
 
-    <Window.Resources>
-        <Style TargetType="TextBlock">
-            <Setter Property="Foreground" Value="White" />
-            <Setter Property="Margin" Value="0, 0, 0, 10" />
-        </Style>
+  <Grid>
+    <Grid.RowDefinitions>
+      <RowDefinition Height="Auto" />
+      <RowDefinition Height="Auto" />
+    </Grid.RowDefinitions>
 
-        <Style x:Key="ButtonStyle"
-               TargetType="{x:Type Button}">
-            <Setter Property="Background"
-                    Value="#19ffffff" />
-            <Setter Property="Foreground"
-                    Value="White" />
-            <Setter Property="FontSize"
-                    Value="15" />
-            <Setter Property="SnapsToDevicePixels"
-                    Value="True" />
-            <Setter Property="Template">
-                <Setter.Value>
-                    <ControlTemplate TargetType="{x:Type Button}">
-                        <Border x:Name="ContentPresenterBorder"
-                                CornerRadius="4"
-                                BorderBrush="#77545454"
-                                BorderThickness="1"
-                                Background="{TemplateBinding Background}">
-                            <Grid>
-                                <ContentPresenter Content="{TemplateBinding Content}"
-                                                  HorizontalAlignment="Center"
-                                                  VerticalAlignment="Center"
-                                                  Margin="0,0,0,0" />
-                            </Grid>
-                        </Border>
+    <ui:TitleBar
+      Title="{x:Static properties:Resources.SetupAssistantTitle}"
+      Grid.Row="0"
+      ShowMaximize="False"
+      ShowMinimize="False">
+      <ui:TitleBar.Icon>
+        <ui:ImageIcon Source="pack://application:,,,/EverythingToolbar;component/Images/AppIcon.ico" />
+      </ui:TitleBar.Icon>
+    </ui:TitleBar>
 
-                        <ControlTemplate.Triggers>
-                            <Trigger Property="IsMouseOver"
-                                     Value="True">
-                                <Setter TargetName="ContentPresenterBorder"
-                                        Property="Background"
-                                        Value="#20ffffff" />
-                            </Trigger>
-                            <Trigger Property="IsPressed"
-                                     Value="True">
-                                <Setter TargetName="ContentPresenterBorder"
-                                        Property="Background"
-                                        Value="#14ffffff" />
-                            </Trigger>
-                            <Trigger Property="IsEnabled"
-                                     Value="False">
-                                <Setter TargetName="ContentPresenterBorder"
-                                        Property="Opacity"
-                                        Value="0.5" />
-                            </Trigger>
-                        </ControlTemplate.Triggers>
-                    </ControlTemplate>
-                </Setter.Value>
-            </Setter>
-        </Style>
+    <StackPanel Grid.Row="1" Margin="40 10 40 20">
+      <ui:TextBlock
+        Margin="0 0 0 10"
+        FontTypography="BodyStrong"
+        Text="{x:Static properties:Resources.SetupAssistantChooseAccess}"
+        Visibility="{Binding IsTaskbarWindowSupported, Converter={c:BoolToVisibilityConverter}}" />
 
-        <Style x:Key="RadioButtonVerticalStyle" TargetType="{x:Type RadioButton}">
-            <Setter Property="Template">
-                <Setter.Value>
-                    <ControlTemplate TargetType="{x:Type RadioButton}">
-                        <Border x:Name="border"
-                                BorderBrush="#771D1D1D"
-                                BorderThickness="1"
-                                Background="#0cffffff"
-                                CornerRadius="4"
-                                Padding="10"
-                                Margin="10">
-                            <Image x:Name="icon"
-                                   Source="{Binding RelativeSource={RelativeSource TemplatedParent}, Path=Tag}"
-                                   Margin="25"
-                                   RenderOptions.BitmapScalingMode="Fant" />
-                        </Border>
-                        <ControlTemplate.Triggers>
-                            <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="border" Property="Background" Value="#10ffffff" />
-                            </Trigger>
-                            <Trigger Property="IsChecked" Value="True">
-                                <Setter TargetName="border" Property="Background" Value="#1cffffff" />
-                            </Trigger>
-                        </ControlTemplate.Triggers>
-                    </ControlTemplate>
-                </Setter.Value>
-            </Setter>
-        </Style>
+      <!--  Two ways to open EverythingToolbar, presented side by side as a choice.  -->
+      <Grid>
+        <Grid.RenderTransform>
+          <TranslateTransform x:Name="WiggleTransform" />
+        </Grid.RenderTransform>
+        <Grid.ColumnDefinitions>
+          <ColumnDefinition Width="*" />
+          <ColumnDefinition Width="Auto" />
+          <ColumnDefinition>
+            <ColumnDefinition.Style>
+              <Style TargetType="ColumnDefinition">
+                <Setter Property="Width" Value="0" />
+                <Style.Triggers>
+                  <DataTrigger Binding="{Binding IsTaskbarWindowSupported}" Value="True">
+                    <Setter Property="Width" Value="*" />
+                  </DataTrigger>
+                </Style.Triggers>
+              </Style>
+            </ColumnDefinition.Style>
+          </ColumnDefinition>
+        </Grid.ColumnDefinitions>
 
-    </Window.Resources>
+        <!--  Option 1: pin the taskbar icon (+ its related settings)  -->
+        <StackPanel Grid.Column="0" VerticalAlignment="Top">
+          <StackPanel.Style>
+            <Style TargetType="StackPanel">
+              <Style.Triggers>
+                <DataTrigger Binding="{Binding IsPinOptionAvailable}" Value="False">
+                  <Setter Property="Opacity" Value="0.4" />
+                  <Setter Property="IsEnabled" Value="False" />
+                </DataTrigger>
+              </Style.Triggers>
+            </Style>
+          </StackPanel.Style>
+          <Border
+            Padding="16"
+            Background="{ui:ThemeResource CardBackgroundFillColorDefaultBrush}"
+            BorderBrush="{ui:ThemeResource CardStrokeColorDefaultBrush}"
+            BorderThickness="1 1 1 0"
+            CornerRadius="8,8,0,0">
+            <StackPanel>
+              <Grid>
+                <Image RenderOptions.BitmapScalingMode="Fant" Source="Images/PinToTaskbar.png">
+                  <Image.Style>
+                    <Style TargetType="Image">
+                      <Setter Property="Opacity" Value="1" />
+                      <Style.Triggers>
+                        <DataTrigger Binding="{Binding IsPinned}" Value="True">
+                          <Setter Property="Opacity" Value="0.2" />
+                        </DataTrigger>
+                      </Style.Triggers>
+                    </Style>
+                  </Image.Style>
+                </Image>
+                <ui:SymbolIcon
+                  HorizontalAlignment="Center"
+                  VerticalAlignment="Center"
+                  FontSize="64"
+                  Foreground="{ui:ThemeResource AccentTextFillColorPrimaryBrush}"
+                  Symbol="Checkmark24">
+                  <ui:SymbolIcon.Style>
+                    <Style TargetType="ui:SymbolIcon">
+                      <Setter Property="Visibility" Value="Collapsed" />
+                      <Style.Triggers>
+                        <DataTrigger Binding="{Binding IsPinned}" Value="True">
+                          <Setter Property="Visibility" Value="Visible" />
+                        </DataTrigger>
+                      </Style.Triggers>
+                    </Style>
+                  </ui:SymbolIcon.Style>
+                </ui:SymbolIcon>
+              </Grid>
+              <controls:SettingItem
+                Title="{x:Static properties:Resources.SetupAssistantPinToTaskbar}"
+                Margin="0 16 0 0"
+                HelpText="{x:Static properties:Resources.SetupAssistantPinToTaskbarHelp}" />
+            </StackPanel>
+          </Border>
+          <Border
+            Padding="16"
+            Background="{ui:ThemeResource CardBackgroundFillColorDefaultBrush}"
+            BorderBrush="{ui:ThemeResource CardStrokeColorDefaultBrush}"
+            BorderThickness="1 1 1 1"
+            CornerRadius="0,0,8,8">
+            <controls:SettingItem Title="{x:Static properties:Resources.SetupAssistantHideWindowsSearch}" HelpText="{x:Static properties:Resources.SetupAssistantHideWindowsSearchHelp}">
+              <controls:SettingItem.SettingContent>
+                <ui:ToggleSwitch IsChecked="{Binding WindowsSearchHidden, Mode=TwoWay}" />
+              </controls:SettingItem.SettingContent>
+            </controls:SettingItem>
+          </Border>
+        </StackPanel>
 
-    <Grid Margin="20, 15, 20, 20">
-        <Grid.RowDefinitions>
+        <!--  Vertical "or" divider  -->
+        <Grid
+          Grid.Column="1"
+          Margin="16 0 16 0"
+          Visibility="{Binding IsTaskbarWindowSupported, Converter={c:BoolToVisibilityConverter}}">
+          <Grid.RowDefinitions>
             <RowDefinition Height="*" />
-            <RowDefinition Height="40" />
-        </Grid.RowDefinitions>
-
-        <TabControl Name="PaginationTabControl" Background="Transparent" BorderThickness="0">
-
-            <TabItem Visibility="Collapsed">
-                <Grid>
-                    <Grid.RowDefinitions>
-                        <RowDefinition Height="Auto"></RowDefinition>
-                        <RowDefinition Height="Auto"></RowDefinition>
-                        <RowDefinition Height="*"></RowDefinition>
-                    </Grid.RowDefinitions>
-                    <TextBlock FontSize="14" Grid.Row="0"
-                               Text="{x:Static properties:Resources.SetupAssistantFirstStepTitle}"
-                               FontWeight="Medium" />
-                    <TextBlock Grid.Row="1"
-                               TextWrapping="Wrap"
-                               Text="{x:Static properties:Resources.SetupAssistantFirstStepText}" />
-                    <UniformGrid  Name="IconRadioButtons" VerticalAlignment="Center" Rows="1" Grid.Row="2">
-                        <RadioButton GroupName="Icon"
-                                     Height="{Binding ActualWidth, RelativeSource={RelativeSource Self}}"
-                                     Style="{StaticResource RadioButtonVerticalStyle}"
-                                     Tag="Icons/Dark.ico"
-                                     Checked="OnIconRadioButtonChecked" />
-                        <RadioButton GroupName="Icon"
-                                     Height="{Binding ActualWidth, RelativeSource={RelativeSource Self}}"
-                                     Style="{StaticResource RadioButtonVerticalStyle}"
-                                     Tag="Icons/Light.ico"
-                                     Checked="OnIconRadioButtonChecked" />
-                        <RadioButton GroupName="Icon"
-                                     Height="{Binding ActualWidth, RelativeSource={RelativeSource Self}}"
-                                     Style="{StaticResource RadioButtonVerticalStyle}"
-                                     Tag="Icons/Medium.ico"
-                                     Checked="OnIconRadioButtonChecked" />
-                    </UniformGrid>
-                </Grid>
-            </TabItem>
-
-            <TabItem Visibility="Collapsed">
-                <Grid>
-                    <Grid.RowDefinitions>
-                        <RowDefinition Height="Auto"></RowDefinition>
-                        <RowDefinition Height="Auto"></RowDefinition>
-                        <RowDefinition Height="*"></RowDefinition>
-                    </Grid.RowDefinitions>
-                    <TextBlock FontSize="14"
-                               Grid.Row="0"
-                               Text="{x:Static properties:Resources.SetupAssistantSecondStepTitle}"
-                               FontWeight="Medium" />
-                    <TextBlock Grid.Row="1"
-                               TextWrapping="Wrap"
-                               Text="{x:Static properties:Resources.SetupAssistantSecondStepText}" />
-                    <Image Grid.Row="2" Source="Images/PinToTaskbar.png" Margin="0, 0, 0, 10" />
-                </Grid>
-            </TabItem>
-
-            <TabItem Visibility="Collapsed">
-                <StackPanel>
-                    <TextBlock FontSize="14"
-                               Text="{x:Static properties:Resources.SetupAssistantThirdStepTitle}"
-                               FontWeight="Medium" />
-                    <Border BorderBrush="#771D1D1D"
-                            BorderThickness="1"
-                            Background="#0cffffff"
-                            CornerRadius="4"
-                            Padding="10">
-                        <StackPanel>
-                            <TextBlock TextWrapping="Wrap"
-                                       Text="{x:Static properties:Resources.SetupAssistantThirdStepText}" />
-                            <CheckBox x:Name="HideWindowsSearchCheckBox"
-                                      Foreground="White"
-                                      Content="{x:Static properties:Resources.CheckboxHide}"
-                                      Checked="HideWindowsSearchChanged"
-                                      Unchecked="HideWindowsSearchChanged" />
-                        </StackPanel>
-                    </Border>
-                    <TextBlock FontSize="14"
-                               Text="{x:Static properties:Resources.SetupAssistantFourthStepTitle}"
-                               FontWeight="Medium"
-                               Margin="0, 20, 0, 10" />
-                    <Border BorderBrush="#771D1D1D"
-                            BorderThickness="1"
-                            Background="#0cffffff"
-                            CornerRadius="4"
-                            Padding="10">
-                        <StackPanel>
-                            <TextBlock TextWrapping="Wrap"
-                                       Text="{x:Static properties:Resources.SetupAssistantFourthStepText}" />
-                            <CheckBox x:Name="AutostartCheckBox"
-                                      Foreground="White"
-                                      Content="{x:Static properties:Resources.CheckboxEnable}"
-                                      Checked="AutostartChanged"
-                                      Unchecked="AutostartChanged" />
-                        </StackPanel>
-                    </Border>
-                </StackPanel>
-            </TabItem>
-
-        </TabControl>
-
-        <Grid Grid.Row="1">
-            <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="80" />
-                <ColumnDefinition Width="*" />
-                <ColumnDefinition Width="40" />
-                <ColumnDefinition Width="40" />
-            </Grid.ColumnDefinitions>
-            <Button Style="{StaticResource ButtonStyle}"
-                    Click="OnCloseClicked"
-                    Content="{x:Static properties:Resources.ButtonClose}" />
-            <TextBlock Grid.Column="1" HorizontalAlignment="Center" VerticalAlignment="Center" Name="PaginationLabel" />
-            <Button Grid.Column="2" Style="{StaticResource ButtonStyle}" Content="&#xe76b;"
-                    Click="OnPreviousPageClicked" Margin="0, 0, 3, 0"
-                    FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets"
-                    Name="PreviousButton" />
-            <Button Grid.Column="3" Style="{StaticResource ButtonStyle}" Content="&#xe76c;" Click="OnNextPageClicked"
-                    Margin="3, 0, 0, 0"
-                    FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" Name="NextButton" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+          </Grid.RowDefinitions>
+          <Rectangle
+            Grid.Row="0"
+            Width="1"
+            HorizontalAlignment="Center"
+            Fill="{ui:ThemeResource CardStrokeColorDefaultBrush}" />
+          <ui:TextBlock
+            Grid.Row="1"
+            Margin="0 8 0 8"
+            HorizontalAlignment="Center"
+            Foreground="{DynamicResource TextFillColorSecondaryBrush}"
+            Text="{x:Static properties:Resources.SetupAssistantOr}" />
+          <Rectangle
+            Grid.Row="2"
+            Width="1"
+            HorizontalAlignment="Center"
+            Fill="{ui:ThemeResource CardStrokeColorDefaultBrush}" />
         </Grid>
-    </Grid>
 
-</Window>
+        <!--  Option 2: taskbar search box (+ its related settings), Windows 11+  -->
+        <StackPanel
+          Grid.Column="2"
+          VerticalAlignment="Top"
+          Visibility="{Binding IsTaskbarWindowSupported, Converter={c:BoolToVisibilityConverter}}">
+          <StackPanel.Style>
+            <Style TargetType="StackPanel">
+              <Style.Triggers>
+                <DataTrigger Binding="{Binding IsWindowOptionAvailable}" Value="False">
+                  <Setter Property="Opacity" Value="0.4" />
+                  <Setter Property="IsEnabled" Value="False" />
+                </DataTrigger>
+              </Style.Triggers>
+            </Style>
+          </StackPanel.Style>
+          <Border
+            Padding="16"
+            Background="{ui:ThemeResource CardBackgroundFillColorDefaultBrush}"
+            BorderBrush="{ui:ThemeResource CardStrokeColorDefaultBrush}"
+            BorderThickness="1 1 1 0"
+            CornerRadius="8,8,0,0">
+            <StackPanel>
+              <Image RenderOptions.BitmapScalingMode="Fant" Source="Images/TaskbarSearchBox.png" />
+              <controls:SettingItem
+                Title="{x:Static properties:Resources.SetupAssistantTaskbarWindowOption}"
+                Margin="0 16 0 0"
+                HelpText="{x:Static properties:Resources.SetupAssistantTaskbarWindowAlternativeHelp}">
+                <controls:SettingItem.SettingContent>
+                  <ui:ToggleSwitch IsChecked="{Binding Settings.TaskbarWindowEnabled, Mode=TwoWay}" />
+                </controls:SettingItem.SettingContent>
+              </controls:SettingItem>
+            </StackPanel>
+          </Border>
+          <Border
+            Padding="16"
+            Background="{ui:ThemeResource CardBackgroundFillColorDefaultBrush}"
+            BorderBrush="{ui:ThemeResource CardStrokeColorDefaultBrush}"
+            BorderThickness="1 1 1 1"
+            CornerRadius="0,0,8,8">
+            <controls:SettingItem Title="{x:Static sprops:Resources.SettingsTaskbarWindowAlignment}" HelpText="{x:Static sprops:Resources.SettingsTaskbarWindowAlignmentHelp}">
+              <controls:SettingItem.SettingContent>
+                <ComboBox
+                  HorizontalAlignment="Right"
+                  DisplayMemberPath="Key"
+                  ItemsSource="{Binding TaskbarWindowAlignmentOptions}"
+                  SelectedValue="{Binding Settings.TaskbarWindowAlignment, Mode=TwoWay}"
+                  SelectedValuePath="Value">
+                  <ComboBox.IsEnabled>
+                    <MultiBinding Converter="{c:BooleanAndConverter}">
+                      <Binding Path="Settings.TaskbarWindowEnabled" />
+                      <Binding Path="AllowLeftAlignment" />
+                    </MultiBinding>
+                  </ComboBox.IsEnabled>
+                </ComboBox>
+              </controls:SettingItem.SettingContent>
+            </controls:SettingItem>
+          </Border>
+        </StackPanel>
+      </Grid>
+
+      <!--
+        Settings that apply regardless of the chosen option. Until one of the options
+        above is active, this section is disabled and clicking it wiggles the cards.
+      -->
+      <Border Background="Transparent" MouseLeftButtonDown="OnSecondStepClicked">
+        <StackPanel>
+          <StackPanel.Style>
+            <Style TargetType="StackPanel">
+              <Setter Property="Opacity" Value="0.2" />
+              <Setter Property="IsEnabled" Value="False" />
+              <Style.Triggers>
+                <DataTrigger Binding="{Binding PreferencesUnlocked}" Value="True">
+                  <Setter Property="Opacity" Value="1" />
+                  <Setter Property="IsEnabled" Value="True" />
+                </DataTrigger>
+              </Style.Triggers>
+            </Style>
+          </StackPanel.Style>
+          <ui:TextBlock
+            Margin="0 24 0 7"
+            FontTypography="BodyStrong"
+            Text="{x:Static properties:Resources.SetupAssistantPreferences}" />
+          <Border
+            Padding="16"
+            Background="{ui:ThemeResource CardBackgroundFillColorDefaultBrush}"
+            BorderBrush="{ui:ThemeResource CardStrokeColorDefaultBrush}"
+            BorderThickness="1 1 1 0"
+            CornerRadius="8,8,0,0">
+            <controls:SettingItem Title="{x:Static properties:Resources.SetupAssistantEnableSystemTray}" HelpText="{x:Static properties:Resources.SetupAssistantEnableSystemTrayHelp}">
+              <controls:SettingItem.SettingContent>
+                <ui:ToggleSwitch IsChecked="{Binding Settings.IsTrayIconEnabled, Mode=TwoWay}" />
+              </controls:SettingItem.SettingContent>
+            </controls:SettingItem>
+          </Border>
+          <Border
+            Padding="16"
+            Background="{ui:ThemeResource CardBackgroundFillColorDefaultBrush}"
+            BorderBrush="{ui:ThemeResource CardStrokeColorDefaultBrush}"
+            BorderThickness="1 1 1 1"
+            CornerRadius="0,0,8,8">
+            <controls:SettingItem Title="{x:Static properties:Resources.SetupAssistantEnableAutostart}" HelpText="{x:Static properties:Resources.SetupAssistantEnableAutostartHelp}">
+              <controls:SettingItem.SettingContent>
+                <ui:ToggleSwitch IsChecked="{Binding AutostartEnabled, Mode=TwoWay}" />
+              </controls:SettingItem.SettingContent>
+            </controls:SettingItem>
+          </Border>
+
+          <ui:Button
+            Height="40"
+            Margin="0 20 0 0"
+            HorizontalAlignment="Center"
+            Click="Close"
+            Content="{x:Static properties:Resources.SetupAssistantDone}" />
+        </StackPanel>
+      </Border>
+    </StackPanel>
+  </Grid>
+</ui:FluentWindow>

@@ -1,150 +1,121 @@
-﻿using System;
-using System.Diagnostics;
-using System.Linq;
-using System.Windows;
+﻿using System.Windows;
 using System.Windows.Controls;
-using System.Windows.Input;
-using EverythingToolbar.Helpers;
-using EverythingToolbar.Properties;
+using System.Windows.Controls.Primitives;
+using CommunityToolkit.Mvvm.DependencyInjection;
+using EverythingToolbar.Core.Data;
+using EverythingToolbar.Settings;
+using EverythingToolbar.ViewModels;
 
 namespace EverythingToolbar.Controls
 {
     public partial class SettingsControl
     {
+        private readonly SettingsControlViewModel _viewModel =
+            Ioc.Default.GetRequiredService<SettingsControlViewModel>();
+
         public SettingsControl()
         {
             InitializeComponent();
+            DataContext = _viewModel;
 
-            // Preselect sorting method
-            (SortByMenu.Items[Settings.Default.sortBy - 1] as MenuItem).IsChecked = true;
+            SelectSortType();
+        }
 
-            // Preselect active datatemplate
-            for (int i = 0; i < ItemTemplateMenu.Items.Count; i++)
+        private void OpenSettingsWindow(object sender, RoutedEventArgs e)
+        {
+            if (Window.GetWindow(this) is not SearchWindow searchWindow)
+                return;
+
+            if (searchWindow.OwnedSettingsWindow is { } existing)
             {
-                MenuItem menuItem = ItemTemplateMenu.Items[i] as MenuItem;
-                if (menuItem.Tag.ToString() == Settings.Default.itemTemplate)
-                    menuItem.IsChecked = true;
-                else
-                    menuItem.IsChecked = false;
+                if (existing.WindowState == WindowState.Minimized)
+                    existing.WindowState = WindowState.Normal;
+
+                existing.Activate();
+                return;
             }
+
+            // An owned window inherits its owner's topmost Z order.
+            searchWindow.Topmost = false;
+            new SettingsWindow { Owner = searchWindow }.Show();
         }
 
-        private void OpenAboutWindow(object sender, RoutedEventArgs e)
+        private void OnSortByMenuOpened(object sender, RoutedEventArgs e)
         {
-            SearchWindow.Instance.Hide();
-            Window about = new About();
-            about.Show();
-        }
-
-        private void OpenRulesWindow(object sender, RoutedEventArgs e)
-        {
-            SearchWindow.Instance.Hide();
-            Window rules = new Rules();
-            rules.Show();
-        }
-
-        private void OpenInstanceNameDialog(object sender, RoutedEventArgs e)
-        {
-            SearchWindow.Instance.Hide();
-            var inputDialog = new InputDialog(Properties.Resources.SettingsSetInstanceName,
-                                              Settings.Default.instanceName);
-            if (inputDialog.ShowDialog() == true)
-            {
-                Settings.Default.instanceName = inputDialog.ResponseText;
-                EverythingSearch.Instance.SetInstanceName(Settings.Default.instanceName);
-            }
-        }
-
-        private void OpenShortcutWindow(object sender, RoutedEventArgs e)
-        {
-            SearchWindow.Instance.Hide();
-            ShortcutSelector shortcutSelector = new ShortcutSelector();
-            if (shortcutSelector.ShowDialog().Value)
-            {
-                if (shortcutSelector.Modifiers == ModifierKeys.Windows)
-                {
-                    ShortcutManager.Instance.SetShortcut(shortcutSelector.Key, shortcutSelector.Modifiers);
-                    foreach (Process exe in Process.GetProcesses())
-                    {
-                        if (exe.ProcessName == "explorer")
-                            exe.Kill();
-                    }
-                }
-
-                if (ShortcutManager.Instance.AddOrReplace("FocusSearchBox", shortcutSelector.Key, shortcutSelector.Modifiers))
-                {
-                    ShortcutManager.Instance.SetShortcut(shortcutSelector.Key, shortcutSelector.Modifiers);
-                }
-                else
-                {
-                    MessageBox.Show(Properties.Resources.MessageBoxFailedToRegisterHotkey,
-                        Properties.Resources.MessageBoxErrorTitle,
-                        MessageBoxButton.OK,
-                        MessageBoxImage.Error);
-                }
-            }
+            SelectSortType();
         }
 
         private void OnSortByClicked(object sender, RoutedEventArgs e)
         {
-            var selectedItem = sender as MenuItem;
-            var menu = selectedItem.Parent as MenuItem;
-            int selectedIndex = menu.Items.IndexOf(selectedItem);
+            if (sender is not MenuItem selectedItem)
+                return;
 
-            (menu.Items[Settings.Default.sortBy - 1] as MenuItem).IsChecked = false;
-            (menu.Items[selectedIndex] as MenuItem).IsChecked = false;
+            var sortBy = (SortBy)SortByMenu.Items.IndexOf(selectedItem);
 
-            int[] fastSortExceptions = { 9, 10, 17, 18 };
-            if (EverythingSearch.GetIsFastSort(selectedIndex + 1) ||
-                fastSortExceptions.Contains(selectedIndex + 1))
+            if (_viewModel.CanSortBy(sortBy, _viewModel.SearchState.EffectiveIsSortDescending))
             {
-                Settings.Default.sortBy = selectedIndex + 1;
+                _viewModel.SearchState.SetSort(sortBy: sortBy);
             }
             else
             {
-                MessageBox.Show(Properties.Resources.MessageBoxFastSortUnavailable,
-                                Properties.Resources.MessageBoxFastSortUnavailableTitle,
-                                MessageBoxButton.OK,
-                                MessageBoxImage.Asterisk);
+                FluentMessageBox
+                    .CreateRegular(
+                        Properties.Resources.MessageBoxFastSortUnavailable,
+                        Properties.Resources.MessageBoxFastSortUnavailableTitle
+                    )
+                    .ShowDialogAsync();
             }
 
-            (menu.Items[Settings.Default.sortBy - 1] as MenuItem).IsChecked = true;
+            SelectSortType();
         }
 
-        private void OnItemTemplateClicked(object sender, RoutedEventArgs e)
+        private void OnSortAscendingClicked(object sender, RoutedEventArgs e)
         {
-            var selectedItem = sender as MenuItem;
-            var menu = selectedItem.Parent as MenuItem;
+            _viewModel.SearchState.SetSort(descending: false);
+            SelectSortType();
+        }
 
-            for (int i = 0; i < menu.Items.Count; i++)
+        private void OnSortDescendingClicked(object sender, RoutedEventArgs e)
+        {
+            _viewModel.SearchState.SetSort(descending: true);
+            SelectSortType();
+        }
+
+        private void SelectSortType()
+        {
+            var searchState = _viewModel.SearchState;
+
+            foreach (var item in SortByMenu.Items)
             {
-                var menuItem = menu.Items[i] as MenuItem;
-                if (menuItem == selectedItem)
-                {
-                    menuItem.IsChecked = true;
-                    Settings.Default.itemTemplate = selectedItem.Tag.ToString();
-                }
-                else
-                {
+                if (item is MenuItem menuItem)
                     menuItem.IsChecked = false;
-                }
             }
+
+            if (SortByMenu.Items[(int)searchState.EffectiveSortBy] is MenuItem sortByMenuItem)
+                sortByMenuItem.IsChecked = true;
+
+            if (searchState.EffectiveIsSortDescending)
+                SortDescendingMenuItem.IsChecked = true;
+            else
+                SortAscendingMenuItem.IsChecked = true;
         }
 
-        private void OnClick(object sender, RoutedEventArgs e)
+        private void OpenButtonContextMenu(object sender, RoutedEventArgs e)
         {
-            e.Handled = true;
+            if (sender is not Button button)
+                return;
 
-            // Simulate right mouse button click to open context menu
-            var mouseDownEvent =
-                new MouseButtonEventArgs(Mouse.PrimaryDevice,
-                    Environment.TickCount,
-                    MouseButton.Right)
-                {
-                    RoutedEvent = Mouse.MouseUpEvent,
-                    Source = this,
-                };
-            InputManager.Current.ProcessInput(mouseDownEvent);
+            if (button.ContextMenu is not { } contextMenu)
+                return;
+
+            contextMenu.PlacementTarget = button;
+            contextMenu.Placement = PlacementMode.Bottom;
+            contextMenu.IsOpen = true;
+        }
+
+        private void TogglePreviewPane(object sender, RoutedEventArgs e)
+        {
+            _viewModel.TogglePreviewPane();
         }
     }
 }

@@ -1,4 +1,4 @@
-﻿<?xml version="1.0" encoding="utf-8"?>
+<?xml version="1.0" encoding="utf-8"?>
 <root>
   <!-- 
     Microsoft ResX Schema 
@@ -117,26 +117,17 @@
   <resheader name="writer">
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
-  <data name="AboutLicense" xml:space="preserve">
-    <value>Licença</value>
-  </data>
-  <data name="AboutOK" xml:space="preserve">
-    <value>OK</value>
-  </data>
   <data name="AboutVersion" xml:space="preserve">
     <value>Versão</value>
-  </data>
-  <data name="AboutWebsite" xml:space="preserve">
-    <value>Site</value>
-  </data>
-  <data name="AboutWindowTitle" xml:space="preserve">
-    <value>Sobre EverythingToolbar</value>
   </data>
   <data name="ContextMenuCopy" xml:space="preserve">
     <value>Copiar</value>
   </data>
   <data name="ContextMenuCopyFile" xml:space="preserve">
     <value>Copiar</value>
+  </data>
+  <data name="ContextMenuCopyFileName" xml:space="preserve">
+    <value>Copiar Nome do Arquivo para a Área de Transferência</value>
   </data>
   <data name="ContextMenuCopyFullName" xml:space="preserve">
     <value>Copiar Nome Completo para Área de Transferência</value>
@@ -154,13 +145,10 @@
     <value>Mostrar mais opções</value>
   </data>
   <data name="ContextMenuOpenWith" xml:space="preserve">
-    <value>Abrir com</value>
+    <value>Abrir com...</value>
   </data>
   <data name="ContextMenuOpenWithChooseApp" xml:space="preserve">
     <value>Escolher aplicativo</value>
-  </data>
-  <data name="ContextMenuOpenWithNoRules" xml:space="preserve">
-    <value>Sem regras definidas</value>
   </data>
   <data name="ContextMenuPaste" xml:space="preserve">
     <value>Colar</value>
@@ -187,13 +175,19 @@
     <value>Compacto</value>
   </data>
   <data name="ItemTemplateCompactDetailed" xml:space="preserve">
-    <value>Compacto (com detalhes)</value>
+    <value>Compacto (detalhado)</value>
+  </data>
+  <data name="ItemTemplateCompactTabular" xml:space="preserve">
+    <value>Compact (tabular)</value>
   </data>
   <data name="ItemTemplateNormal" xml:space="preserve">
     <value>Normal</value>
   </data>
   <data name="ItemTemplateNormalDetailed" xml:space="preserve">
-    <value>Normal (com detalhes)</value>
+    <value>Normal (detalhado)</value>
+  </data>
+  <data name="ItemTemplateNormalTabular" xml:space="preserve">
+    <value>Normal (tabular)</value>
   </data>
   <data name="KeyAlt" xml:space="preserve">
     <value>Alt</value>
@@ -208,13 +202,16 @@
     <value>Win</value>
   </data>
   <data name="MessageBoxCopyException" xml:space="preserve">
-    <value>Você deseja copiar o conteúdo do erro para a área de transferência?</value>
+    <value>Você deseja copiar o conteúdo de exceção para a área de transferência?</value>
   </data>
   <data name="MessageBoxErrorTitle" xml:space="preserve">
     <value>Erro</value>
   </data>
   <data name="MessageBoxFailedToCopyFile" xml:space="preserve">
     <value>Falha ao copiar o arquivo.</value>
+  </data>
+  <data name="MessageBoxFailedToCopyFileName" xml:space="preserve">
+    <value>Falha ao copiar o nome do arquivo.</value>
   </data>
   <data name="MessageBoxFailedToCopyPath" xml:space="preserve">
     <value>Falha ao copiar o caminho.</value>
@@ -241,13 +238,10 @@
     <value>A classificação rápida não está ativada</value>
   </data>
   <data name="MessageBoxRegExInvalid" xml:space="preserve">
-    <value>Pelo menos uma expressão regular está inválida.</value>
-  </data>
-  <data name="MessageBoxRuleNameEmpty" xml:space="preserve">
-    <value>Os Nomes das regras não podem estar vazias.</value>
+    <value>Ao menos uma expressão regular é inválida.</value>
   </data>
   <data name="MessageBoxSelectEverythingExe" xml:space="preserve">
-    <value>Por favor, Selecione Everything.exe...</value>
+    <value>Selecione Everything.exe...</value>
   </data>
   <data name="MessageBoxSelectFiltersCsv" xml:space="preserve">
     <value>Selecione o arquivo Filters.csv. Por padrão, ele pode ser encontrado em %APPDATA%\Everything. Seu local pode ser diferente dependendo de sua instalação. Se o arquivo não existe para você, isso significa que você não realizou nenhuma alteração nos filtros padrão do Everything.</value>
@@ -258,35 +252,23 @@
   <data name="MessageBoxUnhandledExceptionTitle" xml:space="preserve">
     <value>Ocorreu uma exceção não tratada</value>
   </data>
-  <data name="RulesAutoApply" xml:space="preserve">
-    <value>Aplicar as regras automaticamente com base na condição</value>
-  </data>
-  <data name="RulesCancel" xml:space="preserve">
-    <value>Cancelar</value>
-  </data>
-  <data name="RulesCommand" xml:space="preserve">
+  <data name="CustomActionsCommand" xml:space="preserve">
     <value>Comando</value>
   </data>
-  <data name="RulesName" xml:space="preserve">
+  <data name="CustomActionsName" xml:space="preserve">
     <value>Nome</value>
   </data>
-  <data name="RulesRegularExpression" xml:space="preserve">
+  <data name="CustomActionsRegularExpression" xml:space="preserve">
     <value>Expressão Regular</value>
   </data>
-  <data name="RulesSave" xml:space="preserve">
-    <value>Salvar</value>
-  </data>
-  <data name="RulesType" xml:space="preserve">
+  <data name="CustomActionsType" xml:space="preserve">
     <value>Tipo</value>
   </data>
-  <data name="RulesWindowText" xml:space="preserve">
-    <value>Use %file%, %filename% e %path% como espaços reservados no comando.</value>
-  </data>
-  <data name="RulesWindowTitle" xml:space="preserve">
-    <value>Regras</value>
+  <data name="CustomActionsHelpText" xml:space="preserve">
+    <value>Use %file%, %filename% e %path% como espaços reservados nos comandos.</value>
   </data>
   <data name="TextBoxWatermark" xml:space="preserve">
-    <value>Buscar com o Everything</value>
+    <value>Pesquisar com o Everything</value>
   </data>
   <data name="SearchResult" xml:space="preserve">
     <value>objeto</value>
@@ -294,29 +276,44 @@
   <data name="SearchResults" xml:space="preserve">
     <value>objetos</value>
   </data>
-  <data name="SettingsAbout" xml:space="preserve">
-    <value>Sobre o EverythingToolbar...</value>
-  </data>
-  <data name="SettingsChangeShortcut" xml:space="preserve">
-    <value>Alterar Atalho...</value>
-  </data>
   <data name="SettingsDisableAnimations" xml:space="preserve">
     <value>Desativar animações</value>
   </data>
+  <data name="SettingsEnableAutostart" xml:space="preserve">
+    <value>Ativar início automático</value>
+  </data>
+  <data name="SettingsEnableAutostartHelp" xml:space="preserve">
+    <value>Inicia automaticamente o EverythingToolbar quando o Windows inicia</value>
+  </data>
   <data name="SettingsEnableHistory" xml:space="preserve">
-    <value>Habilitar histórico de buscas</value>
+    <value>Ativar histórico de pesquisa</value>
   </data>
   <data name="SettingsHideEmptyResults" xml:space="preserve">
-    <value>Ocultar buscas sem resultados</value>
+    <value>Ocultar pesquisa sem resultados</value>
   </data>
   <data name="SettingsMatchCase" xml:space="preserve">
-    <value>Diferenciar Maiúsculas</value>
+    <value>Diferenciar Maiúsculas e Minúsculas</value>
   </data>
   <data name="SettingsMatchPath" xml:space="preserve">
     <value>Corresponder Caminho</value>
   </data>
   <data name="SettingsMatchWholeWord" xml:space="preserve">
     <value>Corresponder Palavra Inteira</value>
+  </data>
+  <data name="SettingsMatchDiacritics" xml:space="preserve">
+    <value>Corresponder Diacríticos</value>
+  </data>
+  <data name="SettingsMatchPrefix" xml:space="preserve">
+    <value>Corresponder Prefixo</value>
+  </data>
+  <data name="SettingsMatchSuffix" xml:space="preserve">
+    <value>Corresponder Sufixo</value>
+  </data>
+  <data name="SettingsIgnorePunctuation" xml:space="preserve">
+    <value>Ignorar Pontuação</value>
+  </data>
+  <data name="SettingsIgnoreWhitespace" xml:space="preserve">
+    <value>Ignorar Espaço em Branco</value>
   </data>
   <data name="SettingsPreferences" xml:space="preserve">
     <value>Preferências</value>
@@ -330,29 +327,23 @@
   <data name="SettingsReplaceStartMenuSearch" xml:space="preserve">
     <value>Substituir a pesquisa do menu iniciar (experimental)</value>
   </data>
-  <data name="SettingsRules" xml:space="preserve">
-    <value>Regras...</value>
-  </data>
-  <data name="SettingsSetInstanceName" xml:space="preserve">
-    <value>Definir nome da instância...</value>
-  </data>
   <data name="SettingsShowQuickToggles" xml:space="preserve">
     <value>Mostrar opções rápidas</value>
   </data>
   <data name="SettingsShowResultsCount" xml:space="preserve">
     <value>Mostrar contagem de resultados</value>
   </data>
+  <data name="SettingsPreviewPaneEnabled" xml:space="preserve">
+    <value>Exibir painel de visualização</value>
+  </data>
   <data name="SettingsSortBy" xml:space="preserve">
-    <value>Ordenar por</value>
-  </data>
-  <data name="SettingsTheme" xml:space="preserve">
-    <value>Tema</value>
-  </data>
-  <data name="SettingsThemeAuto" xml:space="preserve">
-    <value>Sincronizar tema</value>
+    <value>Classificar por</value>
   </data>
   <data name="SettingsThumbnailsEnabled" xml:space="preserve">
     <value>Habilitar miniaturas</value>
+  </data>
+  <data name="SettingsSystemContextMenuDefault" xml:space="preserve">
+    <value>Usar menu de contexto do sistema por padrão</value>
   </data>
   <data name="SettingsUseEverythingFilters" xml:space="preserve">
     <value>Usar filtros do Everything</value>
@@ -360,95 +351,50 @@
   <data name="SettingsView" xml:space="preserve">
     <value>Visualizar</value>
   </data>
-  <data name="ShortcutOK" xml:space="preserve">
-    <value>OK</value>
+  <data name="SettingsUILanguage" xml:space="preserve">
+    <value>Idioma</value>
   </data>
-  <data name="ShortcutWindowTitle" xml:space="preserve">
-    <value>Inserir atalho...</value>
+  <data name="SettingsUILanguageHelp" xml:space="preserve">
+    <value>Escolha o idioma. Reinicie o aplicativo para aplicar as alterações.</value>
   </data>
-  <data name="SortByAttributesAscending" xml:space="preserve">
-    <value>Atributos em ordem crescente</value>
+  <data name="SortByAttributes" xml:space="preserve">
+    <value>Atributos</value>
   </data>
-  <data name="SortByAttributesDescending" xml:space="preserve">
-    <value>Atributos em ordem decrescente</value>
+  <data name="SortByDateAccessed" xml:space="preserve">
+    <value>Data de acesso</value>
   </data>
-  <data name="SortByDateAccessedAscending" xml:space="preserve">
-    <value>Data de acesso em ordem crescente</value>
+  <data name="SortByDateCreated" xml:space="preserve">
+    <value>Data de criação</value>
   </data>
-  <data name="SortByDateAccessedDescending" xml:space="preserve">
-    <value>Data de acesso em ordem decrescente</value>
+  <data name="SortByDateModified" xml:space="preserve">
+    <value>Data de modificação</value>
   </data>
-  <data name="SortByDateCreatedAscending" xml:space="preserve">
-    <value>Data de criação em ordem crescente</value>
+  <data name="SortByDateRecentlyChanged" xml:space="preserve">
+    <value>Data de alteração recente</value>
   </data>
-  <data name="SortByDateCreatedDescending" xml:space="preserve">
-    <value>Data de criação em ordem decrescente</value>
+  <data name="SortByDateRun" xml:space="preserve">
+    <value>Data de execução</value>
   </data>
-  <data name="SortByDateModifiedAscending" xml:space="preserve">
-    <value>Data de modificação em ordem crescente</value>
+  <data name="SortByExtension" xml:space="preserve">
+    <value>Extensão</value>
   </data>
-  <data name="SortByDateModifiedDescending" xml:space="preserve">
-    <value>Data de modificação em ordem decrescente</value>
+  <data name="SortByFileListFilename" xml:space="preserve">
+    <value>Nome do arquivo da lista de arquivos</value>
   </data>
-  <data name="SortByDateRecentlyChangedAscending" xml:space="preserve">
-    <value>Data alterada recentemente em ordem crescente</value>
+  <data name="SortByName" xml:space="preserve">
+    <value>Nome</value>
   </data>
-  <data name="SortByDateRecentlyChangedDescending" xml:space="preserve">
-    <value>Data alterada recentemente em ordem decrescente</value>
+  <data name="SortByPath" xml:space="preserve">
+    <value>Caminho</value>
   </data>
-  <data name="SortByDateRunAscending" xml:space="preserve">
-    <value>Data de execução em ordem crescente</value>
+  <data name="SortByRunCount" xml:space="preserve">
+    <value>Contagem de execuções</value>
   </data>
-  <data name="SortByDateRunDescending" xml:space="preserve">
-    <value>Data de execução em ordem decrescente</value>
+  <data name="SortBySize" xml:space="preserve">
+    <value>Tamanho</value>
   </data>
-  <data name="SortByExtensionAscending" xml:space="preserve">
-    <value>Extensão em ordem crescente</value>
-  </data>
-  <data name="SortByExtensionDescending" xml:space="preserve">
-    <value>Extensão em ordem decrescente</value>
-  </data>
-  <data name="SortByFileListFilenameAscending" xml:space="preserve">
-    <value>Lista de arquivos em ordem crescente</value>
-  </data>
-  <data name="SortByFileListFilenameDescending" xml:space="preserve">
-    <value>Lista de arquivos em ordem decrescente</value>
-  </data>
-  <data name="SortByNameAscending" xml:space="preserve">
-    <value>Nome em ordem crescente</value>
-  </data>
-  <data name="SortByNameDescending" xml:space="preserve">
-    <value>Nome em ordem decrescente</value>
-  </data>
-  <data name="SortByPathAscending" xml:space="preserve">
-    <value>Caminho em ordem crescente</value>
-  </data>
-  <data name="SortByPathDescending" xml:space="preserve">
-    <value>Caminho em ordem decrescente</value>
-  </data>
-  <data name="SortByRunCountAscending" xml:space="preserve">
-    <value>Contagem de execuções em ordem crescente</value>
-  </data>
-  <data name="SortByRunCountDescending" xml:space="preserve">
-    <value>Contagem de execuções em ordem decrescente</value>
-  </data>
-  <data name="SortBySizeAscending" xml:space="preserve">
-    <value>Tamanho em ordem crescente</value>
-  </data>
-  <data name="SortBySizeDescending" xml:space="preserve">
-    <value>Tamanho em ordem decrescente</value>
-  </data>
-  <data name="SortByTypeNameAscending" xml:space="preserve">
-    <value>Tipo em ordem crescente</value>
-  </data>
-  <data name="SortByTypeNameDescending" xml:space="preserve">
-    <value>Tipo em ordem decrescente</value>
-  </data>
-  <data name="ThemeDark" xml:space="preserve">
-    <value>Escuro</value>
-  </data>
-  <data name="ThemeLight" xml:space="preserve">
-    <value>Claro</value>
+  <data name="SortByTypeName" xml:space="preserve">
+    <value>Nome do tipo</value>
   </data>
   <data name="UserFilterAudio" xml:space="preserve">
     <value>Áudio</value>
@@ -472,21 +418,390 @@
     <value>Vídeo</value>
   </data>
   <data name="UpdateBannerText" xml:space="preserve">
-    <value>Atualização Disponível:</value>
+    <value>Atualização disponível:</value>
   </data>
   <data name="UpdateBannerSkip" xml:space="preserve">
-    <value>Pular</value>
+    <value>Ignorar</value>
   </data>
   <data name="UpdateBannerDownload" xml:space="preserve">
     <value>Baixar</value>
   </data>
   <data name="SettingsCheckForUpdates" xml:space="preserve">
-    <value>Procurar atualizações automaticamente</value>
+    <value>Verificar atualizações automaticamente</value>
   </data>
   <data name="SettingsSelectFirstResult" xml:space="preserve">
-    <value>Selecionar primeiro resultado</value>
+    <value>Selecionar o primeiro resultado</value>
+  </data>
+  <data name="SettingsHomeEndNavigateResults" xml:space="preserve">
+    <value>Teclas Home/End navegam resultados</value>
   </data>
   <data name="SettingsDoubleClickToOpen" xml:space="preserve">
-    <value>Duplo clique para abrir</value>
+    <value>Clique duas vezes para abrir</value>
+  </data>
+  <data name="SortDescending" xml:space="preserve">
+    <value>Decrescente</value>
+  </data>
+  <data name="SortAscending" xml:space="preserve">
+    <value>Crescente</value>
+  </data>
+  <data name="SettingsSearchAsYouType" xml:space="preserve">
+    <value>Pesquisar enquanto digita</value>
+  </data>
+  <data name="SettingsUserInterface" xml:space="preserve">
+    <value>Interface</value>
+  </data>
+  <data name="SettingsAppearance" xml:space="preserve">
+    <value>Aparência</value>
+  </data>
+  <data name="SettingsOther" xml:space="preserve">
+    <value>Outros</value>
+  </data>
+  <data name="SettingsShortcuts" xml:space="preserve">
+    <value>Atalhos</value>
+  </data>
+  <data name="SettingsCustomShortcuts" xml:space="preserve">
+    <value>Atalhos personalizados</value>
+  </data>
+  <data name="SettingsOtherShortcuts" xml:space="preserve">
+    <value>Outros atalhos</value>
+  </data>
+  <data name="SettingsOpenSearchWindow" xml:space="preserve">
+    <value>Abrir janela de pesquisa</value>
+  </data>
+  <data name="SettingsOpenSearchWindowHelp" xml:space="preserve">
+    <value>Atalhos que usam a tecla Windows podem não funcionar de forma confiável se a combinação for reservada pelo sistema.</value>
+  </data>
+  <data name="ShortcutNavigateResults" xml:space="preserve">
+    <value>Navegar pelos resultados da pesquisa</value>
+  </data>
+  <data name="ShortcutNavigateHistory" xml:space="preserve">
+    <value>Navegar pelo histórico de pesquisa (se ativado)</value>
+  </data>
+  <data name="ShortcutOpen" xml:space="preserve">
+    <value>Abrir</value>
+  </data>
+  <data name="ShortcutOpenPath" xml:space="preserve">
+    <value>Abrir caminho</value>
+  </data>
+  <data name="ShortcutOpenInEverything" xml:space="preserve">
+    <value>Abrir no Everything</value>
+  </data>
+  <data name="ShortcutRunAsAdmin" xml:space="preserve">
+    <value>Executar como administrador</value>
+  </data>
+  <data name="ShortcutFileProperties" xml:space="preserve">
+    <value>Propriedades do arquivo</value>
+  </data>
+  <data name="ShortcutCopyFullPath" xml:space="preserve">
+    <value>Copiar caminho para área de transferência</value>
+  </data>
+  <data name="ShortcutCycleFilters" xml:space="preserve">
+    <value>Alternar entre filtros</value>
+  </data>
+  <data name="ShortcutSelectFilter" xml:space="preserve">
+    <value>Selecionar filtro</value>
+  </data>
+  <data name="ShortcutPreviewQuickLook" xml:space="preserve">
+    <value>Visualizar arquivo no QuickLook</value>
+  </data>
+  <data name="SettingsHome" xml:space="preserve">
+    <value>Início</value>
+  </data>
+  <data name="SettingsSearch" xml:space="preserve">
+    <value>Pesquisar</value>
+  </data>
+  <data name="SettingsCustomActions" xml:space="preserve">
+    <value>Ações Personalizadas</value>
+  </data>
+  <data name="SettingsAdvanced" xml:space="preserve">
+    <value>Avançado</value>
+  </data>
+  <data name="SettingsReportProblem" xml:space="preserve">
+    <value>Reportar um problema</value>
+  </data>
+  <data name="SettingsBehavior" xml:space="preserve">
+    <value>Comportamento</value>
+  </data>
+  <data name="SettingsHistory" xml:space="preserve">
+    <value>Histórico</value>
+  </data>
+  <data name="SettingsFilters" xml:space="preserve">
+    <value>Filtros</value>
+  </data>
+  <data name="SettingsClearHistoryNow" xml:space="preserve">
+    <value>Limpar agora</value>
+  </data>
+  <data name="SettingsUpdates" xml:space="preserve">
+    <value>Atualizações</value>
+  </data>
+  <data name="SettingsCheckNow" xml:space="preserve">
+    <value>Verificar agora</value>
+  </data>
+  <data name="SettingsDownloadLatestVersion" xml:space="preserve">
+    <value>Baixar a última versão</value>
+  </data>
+  <data name="SettingsLatestVersionMessage" xml:space="preserve">
+    <value>Você já está usando a versão mais recente.</value>
+  </data>
+  <data name="SettingsNamedInstance" xml:space="preserve">
+    <value>Instância Nomeada</value>
+  </data>
+  <data name="SettingsInstanceName" xml:space="preserve">
+    <value>Nome da instância do Everything</value>
+  </data>
+  <data name="SettingsInstanceNameHelp" xml:space="preserve">
+    <value>Definir o nome da instância usada pelo Everything</value>
+  </data>
+  <data name="SettingsDefaultInstance" xml:space="preserve">
+    <value>Instância padrão</value>
+  </data>
+  <data name="AboutDescription" xml:space="preserve">
+    <value>Integração do Everything para a barra de tarefas do Windows.</value>
+  </data>
+  <data name="AboutSearchSettings" xml:space="preserve">
+    <value>Configurações de pesquisa</value>
+  </data>
+  <data name="AboutUserInterface" xml:space="preserve">
+    <value>Interface</value>
+  </data>
+  <data name="AboutCustomActions" xml:space="preserve">
+    <value>Ações personalizadas</value>
+  </data>
+  <data name="AboutLinks" xml:space="preserve">
+    <value>Links</value>
+  </data>
+  <data name="AboutFAQ" xml:space="preserve">
+    <value>Preguntas frequentes</value>
+  </data>
+  <data name="AboutSourceCode" xml:space="preserve">
+    <value>Código Fonte (GitHub)</value>
+  </data>
+  <data name="AboutStarOnGitHub" xml:space="preserve">
+    <value>Adicione uma estrela no GitHub</value>
+  </data>
+  <data name="AboutDonation" xml:space="preserve">
+    <value>Fazer uma doação</value>
+  </data>
+  <data name="SettingsViewLayoutHelp" xml:space="preserve">
+    <value>Escolha o layout para os resultados da pesquisa</value>
+  </data>
+  <data name="SettingsThumbnailsHelp" xml:space="preserve">
+    <value>Mostrar miniaturas para arquivos de imagens</value>
+  </data>
+  <data name="SettingsSystemContextMenuDefaultHelp" xml:space="preserve">
+    <value>Mostrar o menu de contexto Windows ao clicar com o botão direito em um resultado</value>
+  </data>
+  <data name="SettingsResultsCountHelp" xml:space="preserve">
+    <value>Exibir o número total de resultados de pesquisa</value>
+  </data>
+  <data name="SettingsQuickTogglesHelp" xml:space="preserve">
+    <value>Mostrar botões de alternância rápida para opções de pesquisa na barra de pesquisa</value>
+  </data>
+  <data name="SettingsPreviewPaneHelp" xml:space="preserve">
+    <value>Mostrar um painel de estilo do menu Iniciar para o resultado selecionado</value>
+  </data>
+  <data name="PreviewPaneFilePath" xml:space="preserve">
+    <value>Diretório do arquivo</value>
+  </data>
+  <data name="PreviewPaneSelectResult" xml:space="preserve">
+    <value>Nada selecionado</value>
+  </data>
+  <data name="PreviewPaneSize" xml:space="preserve">
+    <value>Tamanho</value>
+  </data>
+  <data name="SettingsAnimationsHelp" xml:space="preserve">
+    <value>Desativar animações de interface para melhor desempenho</value>
+  </data>
+  <data name="SettingsHideEmptyResultsHelp" xml:space="preserve">
+    <value>Ocultar resultados quando o termo de pesquisa estiver vazio</value>
+  </data>
+  <data name="SettingsSearchAsYouTypeHelp" xml:space="preserve">
+    <value>Comece a pesquisar enquanto você digita, sem pressionar Enter</value>
+  </data>
+  <data name="SettingsSelectFirstResultHelp" xml:space="preserve">
+    <value>Selecionar automaticamente o primeiro resultado enquanto mantém a barra de pesquisa focada</value>
+  </data>
+  <data name="SettingsHomeEndNavigateResultsHelp" xml:space="preserve">
+    <value>Teclas de Home/End vão navegar pelos resultados de busca em vez de mover o cursor</value>
+  </data>
+  <data name="SettingsDoubleClickHelp" xml:space="preserve">
+    <value>Exigir um clique duplo para abrir resultados</value>
+  </data>
+  <data name="SettingsHistoryHelp" xml:space="preserve">
+    <value>Lembrar os termos de pesquisa anteriores para acesso rápido</value>
+  </data>
+  <data name="SettingsEverythingFiltersHelp" xml:space="preserve">
+    <value>Sincronizar filtros customizados do Everything</value>
+  </data>
+  <data name="SettingsRememberFilterHelp" xml:space="preserve">
+    <value>Lembrar dos filtros usados mais recentemente para futuras pesquisas</value>
+  </data>
+  <data name="SettingsUpdatesHelp" xml:space="preserve">
+    <value>Notificar quando uma nova versão estiver disponível</value>
+  </data>
+  <data name="SettingsReplaceStartMenuHelp" xml:space="preserve">
+    <value>Substitua a pesquisa padrão do menu Iniciar do Windows pelo EverythingToolbar</value>
+  </data>
+  <data name="MessageBoxOk" xml:space="preserve">
+    <value>Ok</value>
+  </data>
+  <data name="MessageBoxYes" xml:space="preserve">
+    <value>Sim</value>
+  </data>
+  <data name="MessageBoxNo" xml:space="preserve">
+    <value>Não</value>
+  </data>
+  <data name="ContextMenuOpenWithNoCustomActions" xml:space="preserve">
+    <value>Nenhuma ação definida</value>
+  </data>
+  <data name="MessageBoxCustomActionsNameEmpty" xml:space="preserve">
+    <value>Um nome de ação personalizada não pode ser vazio.</value>
+  </data>
+  <data name="CustomActionsAutoApply" xml:space="preserve">
+    <value>Aplicar ações automaticamente com base nas expressões regulares e de tipos</value>
+  </data>
+  <data name="SettingsTaskbarIntegration" xml:space="preserve">
+    <value>Integração com a barra de tarefas</value>
+  </data>
+  <data name="SettingsHideWindowsSearchIcon" xml:space="preserve">
+    <value>Ocultar o ícone de pesquisa do Windows</value>
+  </data>
+  <data name="SettingsHideWindowsSearchIconHelp" xml:space="preserve">
+    <value>Oculta o ícone original de pesquisa no Windows a partir da barra de tarefas</value>
+  </data>
+  <data name="SettingsEnableSystemTrayIcon" xml:space="preserve">
+    <value>Configurar ícone da bandeja do sistema</value>
+  </data>
+  <data name="SettingsEnableSystemTrayIconHelp" xml:space="preserve">
+    <value>Ativa o ícone da bandeja do sistema para poder sair do EverythingToolbar facilmente</value>
+  </data>
+  <data name="SettingsSearchIcon" xml:space="preserve">
+    <value>Ícone de Pesquisa</value>
+  </data>
+  <data name="SettingsSearchIconHelp" xml:space="preserve">
+    <value>Altera o estilo do ícone da barra de tarefas (requer reinicialização do explore)</value>
+  </data>
+  <data name="SettingsTaskbarWindow" xml:space="preserve">
+    <value>Mostrar caixa de pesquisa</value>
+  </data>
+  <data name="SettingsTaskbarWindowHelp" xml:space="preserve">
+    <value>Mostrar uma caixa de pesquisa na barra de tarefas</value>
+  </data>
+  <data name="SettingsTaskbarWindowAlignment" xml:space="preserve">
+    <value>Alinhamento da caixa de pesquisa</value>
+  </data>
+  <data name="SettingsTaskbarWindowAlignmentHelp" xml:space="preserve">
+    <value>Controla o alinhamento da caixa de pesquisa na barra de tarefas</value>
+  </data>
+  <data name="SettingsTaskbarWindowAlignmentLeft" xml:space="preserve">
+    <value>Esquerda</value>
+  </data>
+  <data name="SettingsTaskbarWindowAlignmentRight" xml:space="preserve">
+    <value>Direita</value>
+  </data>
+  <data name="SettingsTaskbarWindowAlignmentAutoRight" xml:space="preserve">
+    <value>A caixa de pesquisa é automaticamente alinhada à direita enquanto os ícones da barra de tarefas do Windows estão alinhados à esquerda. Defina os ícones da barra de tarefas como centralizados para escolher o alinhamento.</value>
+  </data>
+  <data name="SettingsTaskbarWindowUnsupported" xml:space="preserve">
+    <value>A caixa de pesquisa requer a barra de tarefas original do Windows 11. Quando estiver usando o ExplorerPatcher ou StartAllBack, use a área de trabalho como alternativa.</value>
+  </data>
+  <data name="SettingsTaskbarIcon" xml:space="preserve">
+    <value>Ícone de barra de tarefas</value>
+  </data>
+  <data name="SettingsTaskbarSearchBox" xml:space="preserve">
+    <value>Caixa de pesquisa da barra de tarefas</value>
+  </data>
+  <data name="SettingsTaskbarIconStatusPinned" xml:space="preserve">
+    <value>Fixado na barra de tarefas</value>
+  </data>
+  <data name="SettingsTaskbarIconStatusNotPinned" xml:space="preserve">
+    <value>Não fixado na barra de tarefas</value>
+  </data>
+  <data name="SettingsFilterOrder" xml:space="preserve">
+    <value> Ordem do filtro</value>
+  </data>
+  <data name="SettingsMaxTabItems" xml:space="preserve">
+    <value>Número de abas de filtro</value>
+  </data>
+  <data name="SettingsMaxTabItemsHelp" xml:space="preserve">
+    <value>Controla o número de abas de filtro visíveis</value>
+  </data>
+  <data name="SettingsForceWin10Styles" xml:space="preserve">
+    <value>Forçar estilos do Windows 10</value>
+  </data>
+  <data name="SettingsForceWin10StylesHelp" xml:space="preserve">
+    <value>Utiliza estilos do Windows 10 para corresponder a certas modificações legadas na barra de tarefas</value>
+  </data>
+  <data name="UpdateSuccessfulBannerHeader" xml:space="preserve">
+    <value>O EverythingToolbar foi atualizado com sucesso para a versão {version}!</value>
+  </data>
+  <data name="UpdateSuccessfulBannerText" xml:space="preserve">
+    <value>Se isso tornar sua vida mais fácil, considere doar para ter suporte a futuras atualizações.</value>
+  </data>
+  <data name="UpdateSuccessfulBannerDonate" xml:space="preserve">
+    <value>Faça uma doação</value>
+  </data>
+  <data name="UpdateSuccessfulBannerDismiss" xml:space="preserve">
+    <value>Dispensar</value>
+  </data>
+  <data name="ShortcutOpenSystemContextMenu" xml:space="preserve">
+    <value>Abrir menu de contexto do sistema</value>
+  </data>
+  <data name="SettingsListFocusBehavior" xml:space="preserve">
+    <value>Foco da lista de resultados</value>
+  </data>
+  <data name="SettingsListFocusBehaviorHelp" xml:space="preserve">
+    <value>Controla como o foco se comporta ao navegar na lista de resultados</value>
+  </data>
+  <data name="FocusBehaviorClamp" xml:space="preserve">
+    <value>Fixar</value>
+  </data>
+  <data name="FocusBehaviorRepeat" xml:space="preserve">
+    <value>Repetir</value>
+  </data>
+  <data name="FocusBehaviorRepeatWithSearch" xml:space="preserve">
+    <value>Repetir com a busca</value>
+  </data>
+  <data name="SettingsUseSystemLanguage" xml:space="preserve">
+    <value>Usar Idioma do Sistema</value>
+  </data>
+  <data name="MessageBoxRestartTitle" xml:space="preserve">
+    <value>Reinicialização necessária</value>
+  </data>
+  <data name="MessageBoxRestartMessage" xml:space="preserve">
+    <value>Uma reinicialização é necessária para que as alterações de idioma tenham efeito. Deseja reiniciar agora?</value>
+  </data>
+  <data name="SettingsForceLegacySdk" xml:space="preserve">
+    <value>Forçar SDK legado</value>
+  </data>
+  <data name="SettingsForceLegacySdkHelp" xml:space="preserve">
+    <value>Usar sempre o cliente IPC legado, que pode ser mais compatível só que mais lento.</value>
+  </data>
+  <data name="SettingsSearchWindowBackground" xml:space="preserve">
+    <value>Search window background</value>
+  </data>
+  <data name="SettingsSearchWindowBackgroundHelp" xml:space="preserve">
+    <value>Choose the background tone for the search window</value>
+  </data>
+  <data name="SearchWindowBackgroundAutomatic" xml:space="preserve">
+    <value>Automatic</value>
+  </data>
+  <data name="SearchWindowBackgroundCustom" xml:space="preserve">
+    <value>Custom</value>
+  </data>
+  <data name="ColorPickerAlpha" xml:space="preserve">
+    <value>Alpha</value>
+  </data>
+  <data name="ColorPickerBrightness" xml:space="preserve">
+    <value>Brightness</value>
+  </data>
+  <data name="SettingsEnableResultOmissions" xml:space="preserve">
+    <value>Enable result omissions</value>
+  </data>
+  <data name="SettingsEnableResultOmissionsHelp" xml:space="preserve">
+    <value>Hide omitted files and folders from search results</value>
+  </data>
+  <data name="SettingsResults" xml:space="preserve">
+    <value>Results</value>
   </data>
 </root>

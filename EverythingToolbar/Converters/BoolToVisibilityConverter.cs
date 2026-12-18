@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Globalization;
 using System.Windows;
 using System.Windows.Data;
@@ -8,19 +8,15 @@ namespace EverythingToolbar.Converters
 {
     public class BoolToVisibilityConverter : MarkupExtension, IValueConverter
     {
-        public object Convert(object value, Type targetType, object parameter, CultureInfo culture)
+        public object Convert(object? value, Type targetType, object? parameter, CultureInfo culture)
         {
-            bool invert = System.Convert.ToBoolean(parameter);
+            if (value is bool boolean && boolean)
+                return Visibility.Visible;
 
-            if ((bool)value)
-            {
-                return invert ? Visibility.Collapsed : Visibility.Visible;
-            }
-
-            return invert ? Visibility.Visible : Visibility.Collapsed;
+            return Visibility.Collapsed;
         }
 
-        public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture)
+        public object ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture)
         {
             throw new NotSupportedException("This converter cannot be used in two-way binding.");
         }

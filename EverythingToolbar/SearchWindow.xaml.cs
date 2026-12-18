@@ -1,433 +1,316 @@
 ﻿using System;
+using System.ComponentModel;
+using System.Linq;
 using System.Windows;
+using System.Windows.Controls.Primitives;
 using System.Windows.Input;
-using System.Windows.Media.Animation;
-using System.Windows.Shell;
-using EverythingToolbar.Helpers;
-using EverythingToolbar.Properties;
+using System.Windows.Interop;
+using System.Windows.Threading;
+using EverythingToolbar.Controls;
+using EverythingToolbar.Settings;
+using EverythingToolbar.ViewModels;
+using Windows.Win32;
+using Windows.Win32.Foundation;
+using Windows.Win32.UI.WindowsAndMessaging;
 
 namespace EverythingToolbar
 {
+    public sealed record ShowOptions(bool Activate, bool AtCursor);
+
+    public sealed class ShowingEventArgs : EventArgs
+    {
+        public ShowingEventArgs(bool atCursor) => AtCursor = atCursor;
+
+        public bool AtCursor { get; }
+    }
+
     public partial class SearchWindow
     {
-        public static readonly SearchWindow Instance = new SearchWindow();
-        public event EventHandler<EventArgs> Hiding;
-        public event EventHandler<EventArgs> Showing;
+        public event EventHandler<EventArgs>? Hiding;
+        public event EventHandler<EventArgs>? Hidden;
+        public event EventHandler<ShowingEventArgs>? Showing;
 
-        private static readonly int DropShadowBlurRadius = 12;
+        private const int WM_SIZING = 0x0214;
+        private const int WM_EXITSIZEMOVE = 0x0232;
+        private const double MinPreviewPaneWidth = 240;
+        private const double MinResultsWidth = 240;
 
-        private SearchWindow()
+        private bool _isFirstShow = true;
+        private bool _isHiding;
+        private bool _isResizing;
+        private HwndSource? _hwndSource;
+        private readonly SearchWindowViewModel _viewModel;
+        private readonly SearchWindowController _controller;
+        private readonly SearchWindowAnimator _animator;
+        private readonly ISettings _settings;
+
+        public SearchWindow(SearchWindowViewModel viewModel, SearchWindowController controller, ISettings settings)
+            : base(viewModel.ThemeService, viewModel.WindowsPolicy)
         {
+            _viewModel = viewModel;
+            _controller = controller;
+            _settings = settings;
             InitializeComponent();
+            PreviewPane.Width = Math.Max(MinPreviewPaneWidth, _settings.PreviewPaneWidth);
 
-            if (Settings.Default.isUpgradeRequired)
-            {
-                Settings.Default.Upgrade();
-                Settings.Default.isUpgradeRequired = false;
-            }
-
-            if (Environment.OSVersion.Version < Utils.WindowsVersion.Windows11)
-            {
-                AllowsTransparency = true;
-                Loaded += (s, e) =>
-                {
-                    WindowChrome.SetWindowChrome(this, new WindowChrome
-                    {
-                        ResizeBorderThickness = new Thickness(DropShadowBlurRadius + 3),
-                        CaptionHeight = 0
-                    });
-                };
-            }
-
-            EventDispatcher.Instance.GlobalKeyEvent += OnPreviewKeyDown;
-            PreviewKeyDown += OnPreviewKeyDown;
+            _animator = new SearchWindowAnimator(
+                this,
+                ContentGrid,
+                SetTopmostBelowTaskbar,
+                OnHidden,
+                () => _viewModel.AnimationsDisabled,
+                () => _viewModel.IsWindows11OrGreater
+            );
         }
 
-        private void OnLoaded(object sender, RoutedEventArgs e)
+        private void OnPreviewKeyDown(object? sender, KeyEventArgs e)
         {
-            if (EverythingSearch.Instance.Initialize())
-                EverythingSearch.Instance.Reset();
-        }
-
-        private void OnActivated(object sender, EventArgs e)
-        {
-            if (TaskbarStateManager.Instance.IsIcon)
+            if (e.Key is >= Key.D0 and <= Key.D9 && Keyboard.Modifiers == ModifierKeys.Control)
             {
-                EventDispatcher.Instance.InvokeSearchBoxFocused(this, EventArgs.Empty);
-            }
-
-            EventDispatcher.Instance.InvokeFocusRequested(this, EventArgs.Empty);
-        }
-
-        private void OnPreviewKeyDown(object sender, KeyEventArgs e)
-        {
-            if (e.Key >= Key.D0 && e.Key <= Key.D9 && Keyboard.Modifiers == ModifierKeys.Control)
-            {
-                int index = e.Key == Key.D0 ? 9 : e.Key - Key.D1;
-                EverythingSearch.Instance.SelectFilterFromIndex(index);
+                var index = e.Key == Key.D0 ? 9 : e.Key - Key.D1;
+                _viewModel.SelectFilterFromIndex(index);
+                e.Handled = true;
             }
             else if (e.Key == Key.Escape)
             {
-                Instance.Hide();
                 Keyboard.ClearFocus();
+                _controller.Dismiss();
+                e.Handled = true;
             }
-            else if (e.Key == Key.Tab)
+            else if (Keyboard.Modifiers == ModifierKeys.Alt && e.SystemKey == Key.Space)
             {
-                var offset = Keyboard.Modifiers.HasFlag(ModifierKeys.Shift) ? -1 : 1;
-                EverythingSearch.Instance.CycleFilters(offset);
                 e.Handled = true;
             }
         }
 
-        private void OnLostKeyboardFocus(object sender, KeyboardFocusChangedEventArgs e)
+        private void OnLostKeyboardFocus(object? sender, KeyboardFocusChangedEventArgs e)
         {
-            if (e.NewFocus == null)  // New focus outside application
+            if (e.NewFocus == null) // New focus outside application
             {
-                Hide();
+                _controller.NotifyFocusLostToOutside();
             }
         }
 
-        private void OpenSearchInEverything(object sender, RoutedEventArgs e)
+        private void OnPreviewPaneResize(object sender, DragDeltaEventArgs e)
         {
-            EverythingSearch.Instance.OpenLastSearchInEverything();
+            // The handle is on the side facing the results, so dragging toward them makes the pane wider.
+            SetPreviewPaneWidth(PreviewPane.Width - e.HorizontalChange);
         }
 
-        public new void Hide()
+        private void OnPreviewPaneResizeCompleted(object sender, DragCompletedEventArgs e)
         {
-            if (Visibility != Visibility.Visible)
+            _settings.PreviewPaneWidth = (int)Math.Round(PreviewPane.Width);
+        }
+
+        // Keep room for the results when the window gets smaller. The saved width is left alone, so the pane
+        // grows back once there is space again.
+        private void OnResultsGridSizeChanged(object sender, SizeChangedEventArgs e)
+        {
+            SetPreviewPaneWidth(_settings.PreviewPaneWidth);
+        }
+
+        private void SetPreviewPaneWidth(double width)
+        {
+            double max = ResultsGrid.ActualWidth - MinResultsWidth;
+            PreviewPane.Width = Math.Max(MinPreviewPaneWidth, Math.Min(width, max));
+        }
+
+        private void OpenSearchInEverything(object? sender, RoutedEventArgs e)
+        {
+            _viewModel.OpenSearchInEverything();
+        }
+
+        internal void Show(ShowOptions options)
+        {
+            if (Visibility == Visibility.Visible && !_isHiding)
+            {
+                if (options.Activate)
+                    ActivateAndBringToFront();
+
+                return;
+            }
+
+            _isHiding = false;
+
+            if (_isFirstShow)
+                PreWarm();
+
+            ShowActivated = options.Activate;
+            base.Show();
+
+            if (options.Activate)
+            {
+                Dispatcher.BeginInvoke(new Action(ActivateAndBringToFront), DispatcherPriority.Input);
+            }
+
+            Showing?.Invoke(this, new ShowingEventArgs(options.AtCursor));
+        }
+
+        internal void HideAnimated()
+        {
+            if (Visibility != Visibility.Visible || _isHiding)
                 return;
 
+            _isHiding = true;
             Hiding?.Invoke(this, EventArgs.Empty);
         }
 
-        private void OnHidden(object sender, EventArgs e)
+        internal void FocusSearchBox()
         {
-            if (Height != Settings.Default.popupSize.Height || Width != Settings.Default.popupSize.Width)
-                Settings.Default.popupSize = new Size(Width, Height);
-            
-            // Push outside of screens to prevent flickering when showing
-            BeginAnimation(TopProperty, new DoubleAnimation { To = 100000, Duration = TimeSpan.Zero });
-            BeginAnimation(LeftProperty, new DoubleAnimation { To = 100000, Duration = TimeSpan.Zero });
+            SearchBox.Focus();
+        }
+
+        internal SettingsWindow? OwnedSettingsWindow => OwnedWindows.OfType<SettingsWindow>().FirstOrDefault();
+
+        protected override void OnActivated(EventArgs e)
+        {
+            base.OnActivated(e);
+
+            if (!Topmost)
+            {
+                // Closing settings can activate its owner before WPF removes it from OwnedWindows.
+                Dispatcher.BeginInvoke(() =>
+                {
+                    if (IsActive && IsVisible && !_isHiding)
+                        SetTopmostBelowTaskbar();
+                });
+            }
+        }
+
+        protected override void OnSourceInitialized(EventArgs e)
+        {
+            base.OnSourceInitialized(e);
+
+            _hwndSource = PresentationSource.FromVisual(this) as HwndSource;
+            _hwndSource?.AddHook(WndProc);
+        }
+
+        // Keep the singleton search window alive instead of closing it on Alt+F4 (Application.Shutdown ignores e.Cancel).
+        protected override void OnClosing(CancelEventArgs e)
+        {
+            base.OnClosing(e);
+            e.Cancel = true;
+
+            if (IsVisible)
+            {
+                Keyboard.ClearFocus();
+                _controller.Dismiss();
+            }
+        }
+
+        protected override void OnClosed(EventArgs e)
+        {
+            _hwndSource?.RemoveHook(WndProc);
+            _hwndSource = null;
+
+            base.OnClosed(e);
+        }
+
+        private IntPtr WndProc(IntPtr hwnd, int msg, IntPtr wParam, IntPtr lParam, ref bool handled)
+        {
+            if (msg == WM_SIZING)
+            {
+                _isResizing = true;
+            }
+            else if (msg == WM_EXITSIZEMOVE)
+            {
+                if (_isResizing)
+                {
+                    _isResizing = false;
+                    if (ActualWidth > 0 && ActualHeight > 0)
+                    {
+                        _viewModel.SavePopupSize((int)Math.Round(ActualWidth), (int)Math.Round(ActualHeight));
+                    }
+                }
+            }
+
+            return IntPtr.Zero;
+        }
+
+        private void OnHidden()
+        {
+            _isHiding = false;
+
+            // Push outside of screens to hide Windows' closing animation
+            _animator.ClearAnimations();
+            Top = 100000;
+            Left = 100000;
 
             base.Hide();
-            
-            EverythingSearch.Instance.Reset();
+
+            _animator.UnhookRendering();
+
+            Dispatcher.BeginInvoke(
+                () =>
+                {
+                    if (Visibility != Visibility.Visible)
+                        _viewModel.ResetSearch();
+                },
+                DispatcherPriority.ApplicationIdle
+            );
+
+            Hidden?.Invoke(this, EventArgs.Empty);
         }
 
-        public new void Show()
+        internal void PreWarm()
         {
-            if (Visibility == Visibility.Visible)
+            if (!_isFirstShow || Visibility == Visibility.Visible)
                 return;
 
-            ShowActivated = TaskbarStateManager.Instance.IsIcon;
-            base.Show();
+            _isFirstShow = false;
 
-            // Bring to top and immediately behind taskbar
-            Topmost = true;
-            Topmost = false;
+            // Park off-screen so the warm-up show can never flash on screen.
+            Top = 100000;
+            Left = 100000;
 
-            Showing?.Invoke(this, EventArgs.Empty);
+            Width = Math.Max(_viewModel.PopupWidth, MinWidth);
+            Height = Math.Max(_viewModel.PopupHeight, MinHeight);
+
+            ShowActivated = false;
+            base.Show(); // Intentionally without firing Showing
+            UpdateLayout();
+            base.Hide(); // Intentionally without firing Hiding
         }
 
-        public void Toggle()
+        private void ActivateAndBringToFront()
         {
-            if (Visibility == Visibility.Visible)
-                Hide();
-            else
-                Show();
+            var hwnd = new WindowInteropHelper(this).Handle;
+
+            Activate();
+            NativeMethods.ForciblySetForegroundWindow(hwnd);
         }
 
         public void AnimateShow(double left, double top, double width, double height, Edge taskbarEdge)
         {
-            Width = width;
-            Height = height;
-            
-            var vertical = taskbarEdge == Edge.Left || taskbarEdge == Edge.Right;
-            var animation = new DoubleAnimation
-            {
-                To = vertical ? top : left,
-                Duration = TimeSpan.Zero
-            };
-            animation.Completed += (s, e) =>
-            {
-                if (Environment.OSVersion.Version >= Utils.WindowsVersion.Windows11)
-                    AnimateShowWin11(left, top, width, height, taskbarEdge);
-                else
-                    AnimateShowWin10(left, top, width, height, taskbarEdge);
-            };
-            
-            BeginAnimation(vertical ? TopProperty : LeftProperty, animation);
-        }
-
-        private void AnimateShowWin10(double left, double top, double width, double height, Edge taskbarEdge)
-        {
-            DropShadowEffect.BlurRadius = DropShadowBlurRadius;
-            if (taskbarEdge == Edge.Top)
-            {
-                Top -= DropShadowBlurRadius;
-                Left -= DropShadowBlurRadius;
-                PopupMarginBorder.Margin = new Thickness(DropShadowBlurRadius, 0, DropShadowBlurRadius, DropShadowBlurRadius);
-            }
-            else if (taskbarEdge == Edge.Right)
-            {
-                Top -= DropShadowBlurRadius;
-                Left += DropShadowBlurRadius;
-                PopupMarginBorder.Margin = new Thickness(DropShadowBlurRadius, DropShadowBlurRadius, 0, DropShadowBlurRadius);
-            }
-            else if (taskbarEdge == Edge.Left)
-            {
-                Top -= DropShadowBlurRadius;
-                Left -= DropShadowBlurRadius;
-                PopupMarginBorder.Margin = new Thickness(0, DropShadowBlurRadius, DropShadowBlurRadius, DropShadowBlurRadius);
-            }
-            else
-            {
-                Top += DropShadowBlurRadius;
-                Left -= DropShadowBlurRadius;
-                PopupMarginBorder.Margin = new Thickness(DropShadowBlurRadius, DropShadowBlurRadius, DropShadowBlurRadius, 0);
-            }
-
-            DependencyProperty property = null;
-            double from = 0;
-            double to = 0;
-            switch (taskbarEdge)
-            {
-                case Edge.Left:
-                    from = left - 150;
-                    to = left;
-                    property = LeftProperty;
-                    break;
-                case Edge.Right:
-                    from = left + 150;
-                    to = left;
-                    property = LeftProperty;
-                    break;
-                case Edge.Top:
-                    from = top - 150;
-                    to = top;
-                    property = TopProperty;
-                    break;
-                case Edge.Bottom:
-                    from = top + 150;
-                    to = top;
-                    property = TopProperty;
-                    break;
-            }
-            BeginAnimation(property, new DoubleAnimation
-            {
-                From = from,
-                To = to,
-                Duration = Settings.Default.isAnimationsDisabled ? TimeSpan.Zero : TimeSpan.FromSeconds(0.4),
-                EasingFunction = new QuinticEase { EasingMode = EasingMode.EaseOut }
-            });
-
-            BeginAnimation(OpacityProperty, new DoubleAnimation
-            {
-                From = 0,
-                To = 1,
-                Duration = Settings.Default.isAnimationsDisabled ? TimeSpan.Zero : TimeSpan.FromSeconds(0.4),
-                EasingFunction = new QuinticEase { EasingMode = EasingMode.EaseOut }
-            });
-
-            var fromThickness = new Thickness(0);
-            switch (taskbarEdge)
-            {
-                case Edge.Left:
-                    fromThickness = new Thickness(-50, 0, 50, 0);
-                    break;
-                case Edge.Right:
-                    fromThickness = new Thickness(50, 0, -50, 0);
-                    break;
-                case Edge.Top:
-                    fromThickness = new Thickness(0, -50, 0, 50);
-                    break;
-                case Edge.Bottom:
-                    fromThickness = new Thickness(0, 50, 0, -50);
-                    break;
-            }
-            ContentGrid.BeginAnimation(MarginProperty, new ThicknessAnimation()
-            {
-                From = fromThickness,
-                To = new Thickness(0),
-                Duration = Settings.Default.isAnimationsDisabled ? TimeSpan.Zero : TimeSpan.FromSeconds(0.8),
-                EasingFunction = new QuinticEase { EasingMode = EasingMode.EaseOut },
-            });
-        }
-
-        private void AnimateShowWin11(double left, double top, double width, double height, Edge taskbarEdge)
-        {
-            DependencyProperty property = null;
-            double from = 0;
-            double to = 0;
-            switch (taskbarEdge)
-            {
-                case Edge.Left:
-                    from = left - width;
-                    to = left;
-                    property = LeftProperty;
-                    break;
-                case Edge.Right:
-                    from = left + width;
-                    to = left;
-                    property = LeftProperty;
-                    break;
-                case Edge.Top:
-                    from = top - height;
-                    to = top;
-                    property = TopProperty;
-                    break;
-                case Edge.Bottom:
-                    from = top + height;
-                    to = top;
-                    property = TopProperty;
-                    break;
-            }
-            BeginAnimation(property, new DoubleAnimation
-            {
-                From = from,
-                To = to,
-                Duration = Settings.Default.isAnimationsDisabled ? TimeSpan.Zero : TimeSpan.FromSeconds(0.2),
-                EasingFunction = new QuadraticEase { EasingMode = EasingMode.EaseOut }
-            });
-
-            var fromThickness = new Thickness(0);
-            switch (taskbarEdge)
-            {
-                case Edge.Top:
-                    fromThickness = new Thickness(0, -50, 0, 50);
-                    break;
-                case Edge.Right:
-                    fromThickness = new Thickness(50, 0, -50, 0);
-                    break;
-                case Edge.Bottom:
-                    fromThickness = new Thickness(0, 50, 0, -50);
-                    break;
-                case Edge.Left:
-                    fromThickness = new Thickness(-50, 0, 50, 0);
-                    break;
-            }
-            ContentGrid.BeginAnimation(MarginProperty, new ThicknessAnimation
-            {
-                From = fromThickness,
-                To = new Thickness(0),
-                Duration = Settings.Default.isAnimationsDisabled ? TimeSpan.Zero : TimeSpan.FromSeconds(0.4),
-                EasingFunction = new QuinticEase { EasingMode = EasingMode.EaseOut }
-            });
-        }
-
-        private void AnimateHideWin10(Edge taskbarEdge)
-        {
-            Topmost = true;
-            Topmost = false;
-
-            BeginAnimation(OpacityProperty, new DoubleAnimation
-            {
-                From = 1,
-                To = 0,
-                Duration = TimeSpan.FromMilliseconds(30),
-            });
-
-            double target = 0;
-            DependencyProperty property = null;
-            switch(taskbarEdge)
-            {
-                case Edge.Left:
-                    target = RestoreBounds.Left - 150;
-                    property = LeftProperty;
-                    break;
-                case Edge.Right:
-                    target = RestoreBounds.Left + 150;
-                    property = LeftProperty;
-                    break;
-                case Edge.Top:
-                    target = RestoreBounds.Top - 150;
-                    property = TopProperty;
-                    break;
-                case Edge.Bottom:
-                    target = RestoreBounds.Top + 150;
-                    property = TopProperty;
-                    break;
-            }
-            DoubleAnimation animation = new DoubleAnimation
-            {
-                To = target,
-                Duration = TimeSpan.FromMilliseconds(30),
-            };
-            animation.Completed += OnHidden;
-            BeginAnimation(property, animation);
-        }
-
-        private void AnimateHideWin11(Edge taskbarEdge)
-        {
-            Topmost = true;
-            Topmost = false;
-
-            DependencyProperty property = null;
-            double from = 0;
-            double to = 0;
-            switch (taskbarEdge)
-            {
-                case Edge.Left:
-                    from = RestoreBounds.Left;
-                    to = RestoreBounds.Left - Width;
-                    property = LeftProperty;
-                    break;
-                case Edge.Right:
-                    from = RestoreBounds.Left;
-                    to = RestoreBounds.Left + Width;
-                    property = LeftProperty;
-                    break;
-                case Edge.Top:
-                    from = RestoreBounds.Top;
-                    to = RestoreBounds.Top - Height;
-                    property = TopProperty;
-                    break;
-                case Edge.Bottom:
-                    from = RestoreBounds.Top;
-                    to = RestoreBounds.Top + Height;
-                    property = TopProperty;
-                    break;
-            }
-            DoubleAnimation animation = new DoubleAnimation
-            {
-                From = from,
-                To = to,
-                Duration = Settings.Default.isAnimationsDisabled ? TimeSpan.Zero : TimeSpan.FromSeconds(0.2),
-                EasingFunction = new QuadraticEase { EasingMode = EasingMode.EaseIn },
-            };
-            animation.Completed += OnHidden;
-            BeginAnimation(property, animation);
-
-            var toThickness = new Thickness(0);
-            switch (taskbarEdge)
-            {
-                case Edge.Top:
-                    toThickness = new Thickness(0, -50, 0, 50);
-                    break;
-                case Edge.Right:
-                    toThickness = new Thickness(50, 0, -50, 0);
-                    break;
-                case Edge.Bottom:
-                    toThickness = new Thickness(0, 50, 0, -50);
-                    break;
-                case Edge.Left:
-                    toThickness = new Thickness(-50, 0, 50, 0);
-                    break;
-            }
-            ContentGrid.BeginAnimation(MarginProperty, new ThicknessAnimation
-            {
-                To = toThickness,
-                Duration = Settings.Default.isAnimationsDisabled ? TimeSpan.Zero : TimeSpan.FromSeconds(0.5),
-                EasingFunction = new QuinticEase { EasingMode = EasingMode.EaseIn }
-            });
+            _animator.AnimateShow(left, top, width, height, taskbarEdge);
         }
 
         public void AnimateHide(Edge taskbarEdge)
         {
-            if (Environment.OSVersion.Version >= Utils.WindowsVersion.Windows11)
-                AnimateHideWin11(taskbarEdge);
-            else
-                AnimateHideWin10(taskbarEdge);
+            _animator.AnimateHide(taskbarEdge);
+        }
+
+        private void SetTopmostBelowTaskbar()
+        {
+            if (OwnedSettingsWindow != null)
+                return;
+
+            const int hwndTopmost = -1;
+
+            const SET_WINDOW_POS_FLAGS flags =
+                SET_WINDOW_POS_FLAGS.SWP_NOMOVE
+                | SET_WINDOW_POS_FLAGS.SWP_NOSIZE
+                | SET_WINDOW_POS_FLAGS.SWP_NOACTIVATE
+                | SET_WINDOW_POS_FLAGS.SWP_SHOWWINDOW;
+
+            var hwnd = new WindowInteropHelper(this).Handle;
+            var taskbarHwnd = NativeMethods.FindTaskbarHandle();
+
+            PInvoke.SetWindowPos((HWND)hwnd, (HWND)(IntPtr)hwndTopmost, 0, 0, 0, 0, flags);
+
+            // The taskbar should always be above the search window
+            if (taskbarHwnd != IntPtr.Zero)
+                PInvoke.SetWindowPos((HWND)taskbarHwnd, (HWND)(IntPtr)hwndTopmost, 0, 0, 0, 0, flags);
         }
     }
 }

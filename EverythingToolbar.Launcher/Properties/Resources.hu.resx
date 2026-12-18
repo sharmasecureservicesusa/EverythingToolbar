@@ -117,26 +117,14 @@
   <resheader name="writer">
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
-  <data name="ButtonClose" xml:space="preserve">
-    <value>Bezár</value>
-  </data>
-  <data name="CheckboxEnable" xml:space="preserve">
-    <value>Engedélyez</value>
-  </data>
-  <data name="CheckboxHide" xml:space="preserve">
-    <value>Elrejt</value>
-  </data>
   <data name="ContextMenuQuit" xml:space="preserve">
     <value>Kilépés</value>
   </data>
-  <data name="ContextMenuRunSetupAssistant" xml:space="preserve">
-    <value>Futtassa a beállítás asszisztenst...</value>
+  <data name="ContextMenuSettings" xml:space="preserve">
+    <value>Beállítások...</value>
   </data>
-  <data name="SetupAssistantSecondStepText" xml:space="preserve">
+  <data name="SetupAssistantPinToTaskbarHelp" xml:space="preserve">
     <value>Az EverythingToolbar tálcára rögzítéséhez kattintson jobb gombbal az ikonjára, és válassza a 'Tálcára rögzítés' lehetőséget.</value>
-  </data>
-  <data name="SetupAssistantSecondStepTitle" xml:space="preserve">
-    <value>2. Rögzítés a Tálcán</value>
   </data>
   <data name="SetupAssistantRestartExplorerDialogText" xml:space="preserve">
     <value>A feladatsor ikonjának frissítéséhez az Explorer újraindítása szükséges. Szeretné most újraindítani?</value>
@@ -144,25 +132,64 @@
   <data name="SetupAssistantRestartExplorerDialogTitle" xml:space="preserve">
     <value>Explorer újraindítás</value>
   </data>
-  <data name="SetupAssistantThirdStepText" xml:space="preserve">
-    <value>Opcionálisan a Windows eredeti kereső ikonja elrejthető.</value>
-  </data>
-  <data name="SetupAssistantThirdStepTitle" xml:space="preserve">
-    <value>3. Windows kereső elrejtése</value>
-  </data>
-  <data name="SetupAssistantFourthStepText" xml:space="preserve">
-    <value>Ajánlott az EverythingToolbar automatikus elindítása a rendszerrel.</value>
-  </data>
-  <data name="SetupAssistantFourthStepTitle" xml:space="preserve">
-    <value>4. Auto. start konfigurálás</value>
-  </data>
   <data name="SetupAssistantTitle" xml:space="preserve">
     <value>EverythingToolbar Beállítás Asszisztens</value>
   </data>
-  <data name="SetupAssistantFirstStepText" xml:space="preserve">
-    <value>Válassza ki a következő tálca ikonok egyikét:</value>
+  <data name="SetupAssistantExitWarningText" xml:space="preserve">
+    <value>Biztos, hogy ki akar lépni a beállítási asszisztensből? Az értesítési terület ikonja engedélyezve lesz, így később is megnyithatja az EverythingToolbar beállításait, és beállíthatja a tálcaintegrációt. A keresést a billentyűparanccsal bármikor megnyithatja.</value>
   </data>
-  <data name="SetupAssistantFirstStepTitle" xml:space="preserve">
-    <value>1. Tálca ikon</value>
+  <data name="SetupAssistantExitWarningTitle" xml:space="preserve">
+    <value>Kilépés a Beállítási asszisztensből</value>
+  </data>
+  <data name="SetupAssistantPinToTaskbar" xml:space="preserve">
+    <value>Kitűzés a tálcára</value>
+  </data>
+  <data name="SetupAssistantPreferences" xml:space="preserve">
+    <value>Beállítások</value>
+  </data>
+  <data name="SetupAssistantHideWindowsSearch" xml:space="preserve">
+    <value>Windows kereső elrejtése</value>
+  </data>
+  <data name="SetupAssistantHideWindowsSearchHelp" xml:space="preserve">
+    <value>Elrejti a Windows keresőt az tálcáról</value>
+  </data>
+  <data name="SetupAssistantEnableSystemTray" xml:space="preserve">
+    <value>Rejtett ikon engedélyezése</value>
+  </data>
+  <data name="SetupAssistantEnableSystemTrayHelp" xml:space="preserve">
+    <value>Engedélyezi a rejtett ikont a beállítások gyors eléréséért</value>
+  </data>
+  <data name="SetupAssistantTaskbarWindowAlternativeHelp" xml:space="preserve">
+    <value>Embeds a search box on the taskbar</value>
+  </data>
+  <data name="SetupAssistantEnableAutostart" xml:space="preserve">
+    <value>Alkalmazás automatikus indítása</value>
+  </data>
+  <data name="SetupAssistantEnableAutostartHelp" xml:space="preserve">
+    <value>Automatikusan elindítja az EverythingToolbart a Windows indításakor</value>
+  </data>
+  <data name="SetupAssistantDone" xml:space="preserve">
+    <value>Kész</value>
+  </data>
+  <data name="SetupAssistantChooseAccess" xml:space="preserve">
+    <value>Choose how to open EverythingToolbar</value>
+  </data>
+  <data name="SetupAssistantOr" xml:space="preserve">
+    <value>vagy</value>
+  </data>
+  <data name="SetupAssistantTaskbarWindowOption" xml:space="preserve">
+    <value>Taskbar search box</value>
+  </data>
+  <data name="TrayIconDisableErrorMessage" xml:space="preserve">
+    <value>The system tray icon cannot be disabled when EverythingToolbar is neither pinned to the taskbar nor has the taskbar search box enabled. Please enable either first, or keep the system tray icon enabled to access settings.</value>
+  </data>
+  <data name="TrayIconDisableErrorTitle" xml:space="preserve">
+    <value>Cannot disable system tray icon</value>
+  </data>
+  <data name="TaskbarWindowDisabledTrayEnabledText" xml:space="preserve">
+    <value>The tray icon has been enabled so that EverythingToolbar remains accessible after disabling the taskbar search box.</value>
+  </data>
+  <data name="TaskbarWindowDisabledTrayEnabledTitle" xml:space="preserve">
+    <value>Tray icon enabled</value>
   </data>
 </root>

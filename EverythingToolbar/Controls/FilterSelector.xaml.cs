@@ -1,37 +1,62 @@
-﻿using System.ComponentModel;
+﻿using System.Windows;
 using System.Windows.Controls;
-using EverythingToolbar.Data;
-using EverythingToolbar.Helpers;
+using CommunityToolkit.Mvvm.DependencyInjection;
+using EverythingToolbar.Core.Data;
+using EverythingToolbar.ViewModels;
 
 namespace EverythingToolbar.Controls
 {
     public partial class FilterSelector
     {
+        public static readonly DependencyProperty SelectedFilterProperty = DependencyProperty.Register(
+            nameof(SelectedFilter),
+            typeof(Filter),
+            typeof(FilterSelector),
+            new FrameworkPropertyMetadata(
+                null,
+                FrameworkPropertyMetadataOptions.BindsTwoWayByDefault,
+                OnSelectedFilterChanged
+            )
+        );
+
+        private static void OnSelectedFilterChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
+        {
+            var control = (FilterSelector)d;
+            control.UpdateSelectedItems();
+        }
+
+        public Filter? SelectedFilter
+        {
+            get => (Filter)GetValue(SelectedFilterProperty);
+            set => SetValue(SelectedFilterProperty, value);
+        }
+
+        private readonly FilterSelectorViewModel _viewModel = Ioc.Default.GetRequiredService<FilterSelectorViewModel>();
+
         public FilterSelector()
         {
             InitializeComponent();
-            DataContext = FilterLoader.Instance;
-            EverythingSearch.Instance.PropertyChanged += OnCurrentFilterChanged;
-            Loaded += (s, e) => { SelectCurrentFilter(); };
+
+            DataContext = _viewModel;
+            Loaded += (_, _) => UpdateSelectedItems();
         }
 
-        private void SelectCurrentFilter()
+        private void UpdateSelectedItems()
         {
+            if (SelectedFilter == null)
+                return;
+
             TabControl.SelectionChanged -= OnTabItemSelected;
-            TabControl.SelectedIndex = FilterLoader.Instance.DefaultFilters.IndexOf(EverythingSearch.Instance.CurrentFilter);
-            TabControl.SelectionChanged += OnTabItemSelected;
-
             ComboBox.SelectionChanged -= OnComboBoxItemSelected;
-            ComboBox.SelectedIndex = FilterLoader.Instance.UserFilters.IndexOf(EverythingSearch.Instance.CurrentFilter);
-            ComboBox.SelectionChanged += OnComboBoxItemSelected;
-        }
 
-        private void OnCurrentFilterChanged(object sender, PropertyChangedEventArgs e)
-        {
-            if (e.PropertyName == "CurrentFilter")
-            {
-                SelectCurrentFilter();
-            }
+            int filterIndex = _viewModel.IndexOf(SelectedFilter);
+            int maxTabItems = _viewModel.MaxTabItems;
+
+            TabControl.SelectedIndex = filterIndex < maxTabItems ? filterIndex : -1;
+            ComboBox.SelectedIndex = filterIndex >= maxTabItems ? filterIndex - maxTabItems : -1;
+
+            TabControl.SelectionChanged += OnTabItemSelected;
+            ComboBox.SelectionChanged += OnComboBoxItemSelected;
         }
 
         private void OnTabItemSelected(object sender, SelectionChangedEventArgs e)
@@ -39,7 +64,14 @@ namespace EverythingToolbar.Controls
             if (TabControl.SelectedIndex < 0)
                 return;
 
-            EverythingSearch.Instance.CurrentFilter = TabControl.SelectedItem as Filter;
+            if (!TabControl.IsFocused && !TabControl.IsMouseOver)
+            {
+                TabControl.SelectedIndex = -1;
+                return;
+            }
+
+            if (TabControl.SelectedItem is Filter selectedFilter)
+                SelectedFilter = selectedFilter;
         }
 
         private void OnComboBoxItemSelected(object sender, SelectionChangedEventArgs e)
@@ -47,7 +79,14 @@ namespace EverythingToolbar.Controls
             if (ComboBox.SelectedIndex < 0)
                 return;
 
-            EverythingSearch.Instance.CurrentFilter = ComboBox.SelectedItem as Filter;
+            if (!ComboBox.IsFocused && !ComboBox.IsMouseOver)
+            {
+                ComboBox.SelectedIndex = -1;
+                return;
+            }
+
+            if (ComboBox.SelectedItem is Filter selectedFilter)
+                SelectedFilter = selectedFilter;
         }
     }
 }

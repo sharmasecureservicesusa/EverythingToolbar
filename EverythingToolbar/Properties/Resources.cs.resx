@@ -1,4 +1,4 @@
-﻿<?xml version="1.0" encoding="utf-8"?>
+<?xml version="1.0" encoding="utf-8"?>
 <root>
   <!-- 
     Microsoft ResX Schema 
@@ -117,20 +117,8 @@
   <resheader name="writer">
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
-  <data name="AboutLicense" xml:space="preserve">
-    <value>Licence</value>
-  </data>
-  <data name="AboutOK" xml:space="preserve">
-    <value>OK</value>
-  </data>
   <data name="AboutVersion" xml:space="preserve">
     <value>Verze</value>
-  </data>
-  <data name="AboutWebsite" xml:space="preserve">
-    <value>Webová stránka</value>
-  </data>
-  <data name="AboutWindowTitle" xml:space="preserve">
-    <value>O EverythingToolbar</value>
   </data>
   <data name="ContextMenuCopy" xml:space="preserve">
     <value>Kopírovat</value>
@@ -138,8 +126,11 @@
   <data name="ContextMenuCopyFile" xml:space="preserve">
     <value>Kopírovat</value>
   </data>
+  <data name="ContextMenuCopyFileName" xml:space="preserve">
+    <value>Copy File Name to Clipboard</value>
+  </data>
   <data name="ContextMenuCopyFullName" xml:space="preserve">
-    <value>Kopírovat název do schránky</value>
+    <value>Kopírovat celý název do schránky</value>
   </data>
   <data name="ContextMenuCut" xml:space="preserve">
     <value>Vyjmout</value>
@@ -158,9 +149,6 @@
   </data>
   <data name="ContextMenuOpenWithChooseApp" xml:space="preserve">
     <value>Zvolit aplikaci</value>
-  </data>
-  <data name="ContextMenuOpenWithNoRules" xml:space="preserve">
-    <value>Nebyla definována žádná pravidla</value>
   </data>
   <data name="ContextMenuPaste" xml:space="preserve">
     <value>Vložit</value>
@@ -189,11 +177,17 @@
   <data name="ItemTemplateCompactDetailed" xml:space="preserve">
     <value>Kompaktní (podrobný)</value>
   </data>
+  <data name="ItemTemplateCompactTabular" xml:space="preserve">
+    <value>Compact (tabular)</value>
+  </data>
   <data name="ItemTemplateNormal" xml:space="preserve">
     <value>Normální</value>
   </data>
   <data name="ItemTemplateNormalDetailed" xml:space="preserve">
     <value>Normální (podrobný)</value>
+  </data>
+  <data name="ItemTemplateNormalTabular" xml:space="preserve">
+    <value>Normal (tabular)</value>
   </data>
   <data name="KeyAlt" xml:space="preserve">
     <value>Alt</value>
@@ -216,6 +210,9 @@
   <data name="MessageBoxFailedToCopyFile" xml:space="preserve">
     <value>Kopírování souboru se nezdařilo.</value>
   </data>
+  <data name="MessageBoxFailedToCopyFileName" xml:space="preserve">
+    <value>Failed to copy file name.</value>
+  </data>
   <data name="MessageBoxFailedToCopyPath" xml:space="preserve">
     <value>Kopírování cesty se nezdařilo.</value>
   </data>
@@ -229,7 +226,7 @@
     <value>Otevření cesty se nezdařilo.</value>
   </data>
   <data name="MessageBoxFailedToRegisterHotkey" xml:space="preserve">
-    <value>Nepodařilo se zaregistrovat klávesovou zkratku. Může být používána jinou aplikací.</value>
+    <value>Failed to register hotkey. It might be in use by another application.</value>
   </data>
   <data name="MessageBoxFailedToRunCommand" xml:space="preserve">
     <value>Příkaz se nepodařilo spustit</value>
@@ -243,9 +240,6 @@
   <data name="MessageBoxRegExInvalid" xml:space="preserve">
     <value>Alespoň jeden regulární výraz je neplatný.</value>
   </data>
-  <data name="MessageBoxRuleNameEmpty" xml:space="preserve">
-    <value>Název pravidel nemůže být prázdný.</value>
-  </data>
   <data name="MessageBoxSelectEverythingExe" xml:space="preserve">
     <value>Prosím vyberte Everything.exe...</value>
   </data>
@@ -258,32 +252,20 @@
   <data name="MessageBoxUnhandledExceptionTitle" xml:space="preserve">
     <value>Došlo k neošetřené výjimce</value>
   </data>
-  <data name="RulesAutoApply" xml:space="preserve">
-    <value>Automaticky použít pravidla na základě podmínky</value>
-  </data>
-  <data name="RulesCancel" xml:space="preserve">
-    <value>Zrušit</value>
-  </data>
-  <data name="RulesCommand" xml:space="preserve">
+  <data name="CustomActionsCommand" xml:space="preserve">
     <value>Příkaz</value>
   </data>
-  <data name="RulesName" xml:space="preserve">
+  <data name="CustomActionsName" xml:space="preserve">
     <value>Název</value>
   </data>
-  <data name="RulesRegularExpression" xml:space="preserve">
+  <data name="CustomActionsRegularExpression" xml:space="preserve">
     <value>Regulární výraz</value>
   </data>
-  <data name="RulesSave" xml:space="preserve">
-    <value>Uložit</value>
-  </data>
-  <data name="RulesType" xml:space="preserve">
+  <data name="CustomActionsType" xml:space="preserve">
     <value>Typ</value>
   </data>
-  <data name="RulesWindowText" xml:space="preserve">
+  <data name="CustomActionsHelpText" xml:space="preserve">
     <value>Použijte %file%, %filename% a %path% jako zástupné symboly v příkazech.</value>
-  </data>
-  <data name="RulesWindowTitle" xml:space="preserve">
-    <value>Pravidla</value>
   </data>
   <data name="TextBoxWatermark" xml:space="preserve">
     <value>Hledat pomocí Everything</value>
@@ -294,14 +276,14 @@
   <data name="SearchResults" xml:space="preserve">
     <value>objekty</value>
   </data>
-  <data name="SettingsAbout" xml:space="preserve">
-    <value>O EverythingToolbar...</value>
-  </data>
-  <data name="SettingsChangeShortcut" xml:space="preserve">
-    <value>Změnit zkratku...</value>
-  </data>
   <data name="SettingsDisableAnimations" xml:space="preserve">
     <value>Zakázat animace</value>
+  </data>
+  <data name="SettingsEnableAutostart" xml:space="preserve">
+    <value>Enable autostart</value>
+  </data>
+  <data name="SettingsEnableAutostartHelp" xml:space="preserve">
+    <value>Automatically starts EverythingToolbar when Windows starts</value>
   </data>
   <data name="SettingsEnableHistory" xml:space="preserve">
     <value>Povolit historii vyhledávání</value>
@@ -318,6 +300,21 @@
   <data name="SettingsMatchWholeWord" xml:space="preserve">
     <value>Pouze celá slova</value>
   </data>
+  <data name="SettingsMatchDiacritics" xml:space="preserve">
+    <value>Match Diacritics</value>
+  </data>
+  <data name="SettingsMatchPrefix" xml:space="preserve">
+    <value>Match Prefix</value>
+  </data>
+  <data name="SettingsMatchSuffix" xml:space="preserve">
+    <value>Match Suffix</value>
+  </data>
+  <data name="SettingsIgnorePunctuation" xml:space="preserve">
+    <value>Ignore Punctuation</value>
+  </data>
+  <data name="SettingsIgnoreWhitespace" xml:space="preserve">
+    <value>Ignore Whitespace</value>
+  </data>
   <data name="SettingsPreferences" xml:space="preserve">
     <value>Předvolby</value>
   </data>
@@ -330,29 +327,23 @@
   <data name="SettingsReplaceStartMenuSearch" xml:space="preserve">
     <value>Nahradit vyhledávání Start (experimentální)</value>
   </data>
-  <data name="SettingsRules" xml:space="preserve">
-    <value>Pravidla...</value>
-  </data>
-  <data name="SettingsSetInstanceName" xml:space="preserve">
-    <value>Nastavit název instance...</value>
-  </data>
   <data name="SettingsShowQuickToggles" xml:space="preserve">
     <value>Zobrazit rychlé možnosti</value>
   </data>
   <data name="SettingsShowResultsCount" xml:space="preserve">
     <value>Zobrazit počet výsledků</value>
   </data>
+  <data name="SettingsPreviewPaneEnabled" xml:space="preserve">
+    <value>Zobrazit panel náhledu</value>
+  </data>
   <data name="SettingsSortBy" xml:space="preserve">
     <value>Seřadit dle</value>
   </data>
-  <data name="SettingsTheme" xml:space="preserve">
-    <value>Motiv</value>
-  </data>
-  <data name="SettingsThemeAuto" xml:space="preserve">
-    <value>Synchronizovat motiv</value>
-  </data>
   <data name="SettingsThumbnailsEnabled" xml:space="preserve">
     <value>Povolit náhledy</value>
+  </data>
+  <data name="SettingsSystemContextMenuDefault" xml:space="preserve">
+    <value>Use system context menu by default</value>
   </data>
   <data name="SettingsUseEverythingFilters" xml:space="preserve">
     <value>Použít Everything filtry</value>
@@ -360,95 +351,50 @@
   <data name="SettingsView" xml:space="preserve">
     <value>Zobrazit</value>
   </data>
-  <data name="ShortcutOK" xml:space="preserve">
-    <value>OK</value>
+  <data name="SettingsUILanguage" xml:space="preserve">
+    <value>Jazyk</value>
   </data>
-  <data name="ShortcutWindowTitle" xml:space="preserve">
-    <value>Zadejte zkratku...</value>
+  <data name="SettingsUILanguageHelp" xml:space="preserve">
+    <value>Zvolte jazyk uživatelského rozhraní. Pro projevení změn aplikaci restartujte.</value>
   </data>
-  <data name="SortByAttributesAscending" xml:space="preserve">
-    <value>Atributy vzestupně</value>
+  <data name="SortByAttributes" xml:space="preserve">
+    <value>Atributy</value>
   </data>
-  <data name="SortByAttributesDescending" xml:space="preserve">
-    <value>Atributy sestupně</value>
+  <data name="SortByDateAccessed" xml:space="preserve">
+    <value>Datum otevření</value>
   </data>
-  <data name="SortByDateAccessedAscending" xml:space="preserve">
-    <value>Datum přístupu vzestupně</value>
+  <data name="SortByDateCreated" xml:space="preserve">
+    <value>Datum vytvoření</value>
   </data>
-  <data name="SortByDateAccessedDescending" xml:space="preserve">
-    <value>Datum přístupu sestupně</value>
+  <data name="SortByDateModified" xml:space="preserve">
+    <value>Datum změny</value>
   </data>
-  <data name="SortByDateCreatedAscending" xml:space="preserve">
-    <value>Datum vytvoření vzestupně</value>
+  <data name="SortByDateRecentlyChanged" xml:space="preserve">
+    <value>Datum poslední změny</value>
   </data>
-  <data name="SortByDateCreatedDescending" xml:space="preserve">
-    <value>Datum vytvoření sestupně</value>
+  <data name="SortByDateRun" xml:space="preserve">
+    <value>Datum spuštění</value>
   </data>
-  <data name="SortByDateModifiedAscending" xml:space="preserve">
-    <value>Datum úpravy vzestupně</value>
+  <data name="SortByExtension" xml:space="preserve">
+    <value>Přípona</value>
   </data>
-  <data name="SortByDateModifiedDescending" xml:space="preserve">
-    <value>Datum úpravy sestupně</value>
+  <data name="SortByFileListFilename" xml:space="preserve">
+    <value>Název souboru</value>
   </data>
-  <data name="SortByDateRecentlyChangedAscending" xml:space="preserve">
-    <value>Datum poslední změny vzestupně</value>
+  <data name="SortByName" xml:space="preserve">
+    <value>Název</value>
   </data>
-  <data name="SortByDateRecentlyChangedDescending" xml:space="preserve">
-    <value>Datum poslední změny sestupně</value>
+  <data name="SortByPath" xml:space="preserve">
+    <value>Cesta</value>
   </data>
-  <data name="SortByDateRunAscending" xml:space="preserve">
-    <value>Datum spuštění vzestupně</value>
+  <data name="SortByRunCount" xml:space="preserve">
+    <value>Počet spouštění</value>
   </data>
-  <data name="SortByDateRunDescending" xml:space="preserve">
-    <value>Datum spuštění sestupně</value>
+  <data name="SortBySize" xml:space="preserve">
+    <value>Velikost</value>
   </data>
-  <data name="SortByExtensionAscending" xml:space="preserve">
-    <value>Přípona vzestupně</value>
-  </data>
-  <data name="SortByExtensionDescending" xml:space="preserve">
-    <value>Přípona sestupně</value>
-  </data>
-  <data name="SortByFileListFilenameAscending" xml:space="preserve">
-    <value>File list filename ascending</value>
-  </data>
-  <data name="SortByFileListFilenameDescending" xml:space="preserve">
-    <value>File list filename descending</value>
-  </data>
-  <data name="SortByNameAscending" xml:space="preserve">
-    <value>Název vzestupně</value>
-  </data>
-  <data name="SortByNameDescending" xml:space="preserve">
-    <value>Název sestupně</value>
-  </data>
-  <data name="SortByPathAscending" xml:space="preserve">
-    <value>Cesta vzestupně</value>
-  </data>
-  <data name="SortByPathDescending" xml:space="preserve">
-    <value>Cesta sestupně</value>
-  </data>
-  <data name="SortByRunCountAscending" xml:space="preserve">
-    <value>Počet spuštění vzestupně</value>
-  </data>
-  <data name="SortByRunCountDescending" xml:space="preserve">
-    <value>Počet spuštění sestupně</value>
-  </data>
-  <data name="SortBySizeAscending" xml:space="preserve">
-    <value>Velikost vzestupně</value>
-  </data>
-  <data name="SortBySizeDescending" xml:space="preserve">
-    <value>Velikost sestupně</value>
-  </data>
-  <data name="SortByTypeNameAscending" xml:space="preserve">
-    <value>Typ vzestupně</value>
-  </data>
-  <data name="SortByTypeNameDescending" xml:space="preserve">
-    <value>Typ sestupně</value>
-  </data>
-  <data name="ThemeDark" xml:space="preserve">
-    <value>Tmavý</value>
-  </data>
-  <data name="ThemeLight" xml:space="preserve">
-    <value>Světlý</value>
+  <data name="SortByTypeName" xml:space="preserve">
+    <value>Název typu</value>
   </data>
   <data name="UserFilterAudio" xml:space="preserve">
     <value>Audio</value>
@@ -469,7 +415,7 @@
     <value>Více</value>
   </data>
   <data name="UserFilterVideo" xml:space="preserve">
-    <value>Video</value>
+    <value>Videa</value>
   </data>
   <data name="UpdateBannerText" xml:space="preserve">
     <value>Je dostupná aktualizace:</value>
@@ -484,9 +430,378 @@
     <value>Kontrolovat aktualizace automaticky</value>
   </data>
   <data name="SettingsSelectFirstResult" xml:space="preserve">
-    <value>Select first result</value>
+    <value>Vybrat první výsledek</value>
+  </data>
+  <data name="SettingsHomeEndNavigateResults" xml:space="preserve">
+    <value>Klávesy Home/End procházejí výsledky</value>
   </data>
   <data name="SettingsDoubleClickToOpen" xml:space="preserve">
-    <value>Double-click to open</value>
+    <value>Klepnout dvakrát pro otevření</value>
+  </data>
+  <data name="SortDescending" xml:space="preserve">
+    <value>Sestupně</value>
+  </data>
+  <data name="SortAscending" xml:space="preserve">
+    <value>Vzestupně</value>
+  </data>
+  <data name="SettingsSearchAsYouType" xml:space="preserve">
+    <value>Hledat při psaní</value>
+  </data>
+  <data name="SettingsUserInterface" xml:space="preserve">
+    <value>Uživatelské rozhraní</value>
+  </data>
+  <data name="SettingsAppearance" xml:space="preserve">
+    <value>Vzhled</value>
+  </data>
+  <data name="SettingsOther" xml:space="preserve">
+    <value>Ostatní</value>
+  </data>
+  <data name="SettingsShortcuts" xml:space="preserve">
+    <value>Klávesové zkratky</value>
+  </data>
+  <data name="SettingsCustomShortcuts" xml:space="preserve">
+    <value>Vlastní zkratky</value>
+  </data>
+  <data name="SettingsOtherShortcuts" xml:space="preserve">
+    <value>Další klávesové zkratky</value>
+  </data>
+  <data name="SettingsOpenSearchWindow" xml:space="preserve">
+    <value>Otevřít vyhledávací okno</value>
+  </data>
+  <data name="SettingsOpenSearchWindowHelp" xml:space="preserve">
+    <value>Shortcuts that use the Windows key may not work reliably if the combination is reserved by the system.</value>
+  </data>
+  <data name="ShortcutNavigateResults" xml:space="preserve">
+    <value>Navigovat výsledky hledání</value>
+  </data>
+  <data name="ShortcutNavigateHistory" xml:space="preserve">
+    <value>Navigovat historii vyhledávání (je-li povolená)</value>
+  </data>
+  <data name="ShortcutOpen" xml:space="preserve">
+    <value>Otevřít</value>
+  </data>
+  <data name="ShortcutOpenPath" xml:space="preserve">
+    <value>Otevřít cestu</value>
+  </data>
+  <data name="ShortcutOpenInEverything" xml:space="preserve">
+    <value>Zobrazit v Everything</value>
+  </data>
+  <data name="ShortcutRunAsAdmin" xml:space="preserve">
+    <value>Spustit jako správce</value>
+  </data>
+  <data name="ShortcutFileProperties" xml:space="preserve">
+    <value>Vlastnosti souboru</value>
+  </data>
+  <data name="ShortcutCopyFullPath" xml:space="preserve">
+    <value>Zkopírovat celou cestu</value>
+  </data>
+  <data name="ShortcutCycleFilters" xml:space="preserve">
+    <value>Přepínání mezi filtry</value>
+  </data>
+  <data name="ShortcutSelectFilter" xml:space="preserve">
+    <value>Vybrat filtr</value>
+  </data>
+  <data name="ShortcutPreviewQuickLook" xml:space="preserve">
+    <value>Náhled souboru v QuickLook</value>
+  </data>
+  <data name="SettingsHome" xml:space="preserve">
+    <value>Hlavní stránka</value>
+  </data>
+  <data name="SettingsSearch" xml:space="preserve">
+    <value>Vyhledávání</value>
+  </data>
+  <data name="SettingsCustomActions" xml:space="preserve">
+    <value>Vlastní akce</value>
+  </data>
+  <data name="SettingsAdvanced" xml:space="preserve">
+    <value>Pokročilé</value>
+  </data>
+  <data name="SettingsReportProblem" xml:space="preserve">
+    <value>Nahlásit problém</value>
+  </data>
+  <data name="SettingsBehavior" xml:space="preserve">
+    <value>Chování</value>
+  </data>
+  <data name="SettingsHistory" xml:space="preserve">
+    <value>Historie</value>
+  </data>
+  <data name="SettingsFilters" xml:space="preserve">
+    <value>Filtry</value>
+  </data>
+  <data name="SettingsClearHistoryNow" xml:space="preserve">
+    <value>Vymazat</value>
+  </data>
+  <data name="SettingsUpdates" xml:space="preserve">
+    <value>Aktualizace</value>
+  </data>
+  <data name="SettingsCheckNow" xml:space="preserve">
+    <value>Zkontrolovat nyní</value>
+  </data>
+  <data name="SettingsDownloadLatestVersion" xml:space="preserve">
+    <value>Stáhnout nejnovější verzi</value>
+  </data>
+  <data name="SettingsLatestVersionMessage" xml:space="preserve">
+    <value>Již používáte nejnovější verzi.</value>
+  </data>
+  <data name="SettingsNamedInstance" xml:space="preserve">
+    <value>Název instance</value>
+  </data>
+  <data name="SettingsInstanceName" xml:space="preserve">
+    <value>Název instance Everything</value>
+  </data>
+  <data name="SettingsInstanceNameHelp" xml:space="preserve">
+    <value>Nastavte název instance Everything, kterou chcete použít</value>
+  </data>
+  <data name="SettingsDefaultInstance" xml:space="preserve">
+    <value>Výchozí instance</value>
+  </data>
+  <data name="AboutDescription" xml:space="preserve">
+    <value>Integrace Everything do hlavního panelu Windows.</value>
+  </data>
+  <data name="AboutSearchSettings" xml:space="preserve">
+    <value>Nastavení vyhledávání</value>
+  </data>
+  <data name="AboutUserInterface" xml:space="preserve">
+    <value>Uživatelské rozhraní</value>
+  </data>
+  <data name="AboutCustomActions" xml:space="preserve">
+    <value>Vlastní akce</value>
+  </data>
+  <data name="AboutLinks" xml:space="preserve">
+    <value>Odkazy</value>
+  </data>
+  <data name="AboutFAQ" xml:space="preserve">
+    <value>Často kladené otázky (FAQ)</value>
+  </data>
+  <data name="AboutSourceCode" xml:space="preserve">
+    <value>Zdrojový kód (GitHub)</value>
+  </data>
+  <data name="AboutStarOnGitHub" xml:space="preserve">
+    <value>Přidat hvězdičku na GitHubu</value>
+  </data>
+  <data name="AboutDonation" xml:space="preserve">
+    <value>Přispět</value>
+  </data>
+  <data name="SettingsViewLayoutHelp" xml:space="preserve">
+    <value>Vyberte rozložení výsledků vyhledávání</value>
+  </data>
+  <data name="SettingsThumbnailsHelp" xml:space="preserve">
+    <value>Zobrazovat náhledy obrázků</value>
+  </data>
+  <data name="SettingsSystemContextMenuDefaultHelp" xml:space="preserve">
+    <value>Show the Windows context menu when right-clicking a result</value>
+  </data>
+  <data name="SettingsResultsCountHelp" xml:space="preserve">
+    <value>Zobrazovat celkový počet výsledků</value>
+  </data>
+  <data name="SettingsQuickTogglesHelp" xml:space="preserve">
+    <value>Zobrazovat tlačítka pro možnosti vyhledávání ve vyhledávacím řádku</value>
+  </data>
+  <data name="SettingsPreviewPaneHelp" xml:space="preserve">
+    <value>Zobrazit boční panel ve stylu nabídky Start pro vybraný výsledek</value>
+  </data>
+  <data name="PreviewPaneFilePath" xml:space="preserve">
+    <value>Cesta k souboru</value>
+  </data>
+  <data name="PreviewPaneSelectResult" xml:space="preserve">
+    <value>Není nic vybráno</value>
+  </data>
+  <data name="PreviewPaneSize" xml:space="preserve">
+    <value>Velikost</value>
+  </data>
+  <data name="SettingsAnimationsHelp" xml:space="preserve">
+    <value>Zakázat animace UI pro zlepšení výkonu</value>
+  </data>
+  <data name="SettingsHideEmptyResultsHelp" xml:space="preserve">
+    <value>Skrýt výsledky, pokud je hledaný výraz prázdný</value>
+  </data>
+  <data name="SettingsSearchAsYouTypeHelp" xml:space="preserve">
+    <value>Automaticky vyhledává při psaní, bez stisknutí klávesy Enter</value>
+  </data>
+  <data name="SettingsSelectFirstResultHelp" xml:space="preserve">
+    <value>Automaticky vybrat první výsledek a ponechat zaměření na vyhledávací řádek</value>
+  </data>
+  <data name="SettingsHomeEndNavigateResultsHelp" xml:space="preserve">
+    <value>Klávesy Home/End budou procházet výsledky hledání namísto pohybu kurzoru</value>
+  </data>
+  <data name="SettingsDoubleClickHelp" xml:space="preserve">
+    <value>Vyžadovat dvojklik pro otevření výsledků</value>
+  </data>
+  <data name="SettingsHistoryHelp" xml:space="preserve">
+    <value>Zapamatovat si předchozí hledané výrazy pro rychlý přístup</value>
+  </data>
+  <data name="SettingsEverythingFiltersHelp" xml:space="preserve">
+    <value>Synchronizovat vlastní filtry Everything</value>
+  </data>
+  <data name="SettingsRememberFilterHelp" xml:space="preserve">
+    <value>Pamatovat si naposledy použitý filtr pro budoucí hledání</value>
+  </data>
+  <data name="SettingsUpdatesHelp" xml:space="preserve">
+    <value>Upozornit, když je dostupná nová verze</value>
+  </data>
+  <data name="SettingsReplaceStartMenuHelp" xml:space="preserve">
+    <value>Nahradit výchozí vyhledávač ve Windows Start menu s EverythingToolbar</value>
+  </data>
+  <data name="MessageBoxOk" xml:space="preserve">
+    <value>OK</value>
+  </data>
+  <data name="MessageBoxYes" xml:space="preserve">
+    <value>Ano</value>
+  </data>
+  <data name="MessageBoxNo" xml:space="preserve">
+    <value>Ne</value>
+  </data>
+  <data name="ContextMenuOpenWithNoCustomActions" xml:space="preserve">
+    <value>Nebyly definovány žádné akce</value>
+  </data>
+  <data name="MessageBoxCustomActionsNameEmpty" xml:space="preserve">
+    <value>Název vlastní akce nesmí být prázdný.</value>
+  </data>
+  <data name="CustomActionsAutoApply" xml:space="preserve">
+    <value>Automaticky aplikovat akce na základě typu a regulárního výrazu</value>
+  </data>
+  <data name="SettingsTaskbarIntegration" xml:space="preserve">
+    <value>Integrace s hlavním panelem</value>
+  </data>
+  <data name="SettingsHideWindowsSearchIcon" xml:space="preserve">
+    <value>Skrýt ikonu vyhledávání Windows</value>
+  </data>
+  <data name="SettingsHideWindowsSearchIconHelp" xml:space="preserve">
+    <value>Skryje původní ikonu hledání Windows z hlavního panelu</value>
+  </data>
+  <data name="SettingsEnableSystemTrayIcon" xml:space="preserve">
+    <value>Zobrazovat ikonu v systémové liště</value>
+  </data>
+  <data name="SettingsEnableSystemTrayIconHelp" xml:space="preserve">
+    <value>Zobrazuje ikonu v systémové liště pro jednoduché ukončení EverythingToolbar</value>
+  </data>
+  <data name="SettingsSearchIcon" xml:space="preserve">
+    <value>Vyhledávací ikona</value>
+  </data>
+  <data name="SettingsSearchIconHelp" xml:space="preserve">
+    <value>Změní styl ikony na hlavním panelu (vyžaduje restartování Průzkumníka)</value>
+  </data>
+  <data name="SettingsTaskbarWindow" xml:space="preserve">
+    <value>Show search box</value>
+  </data>
+  <data name="SettingsTaskbarWindowHelp" xml:space="preserve">
+    <value>Show a search box on the taskbar</value>
+  </data>
+  <data name="SettingsTaskbarWindowAlignment" xml:space="preserve">
+    <value>Search box alignment</value>
+  </data>
+  <data name="SettingsTaskbarWindowAlignmentHelp" xml:space="preserve">
+    <value>Controls the search box alignment on the taskbar</value>
+  </data>
+  <data name="SettingsTaskbarWindowAlignmentLeft" xml:space="preserve">
+    <value>Vlevo</value>
+  </data>
+  <data name="SettingsTaskbarWindowAlignmentRight" xml:space="preserve">
+    <value>Vpravo</value>
+  </data>
+  <data name="SettingsTaskbarWindowAlignmentAutoRight" xml:space="preserve">
+    <value>The search box is automatically right-aligned while the Windows taskbar icons are left-aligned. Set the taskbar icons to centered to choose the alignment.</value>
+  </data>
+  <data name="SettingsTaskbarWindowUnsupported" xml:space="preserve">
+    <value>The search box requires the original Windows 11 taskbar. When using ExplorerPatcher or StartAllBack, use the deskband instead.</value>
+  </data>
+  <data name="SettingsTaskbarIcon" xml:space="preserve">
+    <value>Taskbar icon</value>
+  </data>
+  <data name="SettingsTaskbarSearchBox" xml:space="preserve">
+    <value>Taskbar search box</value>
+  </data>
+  <data name="SettingsTaskbarIconStatusPinned" xml:space="preserve">
+    <value>Pinned to taskbar</value>
+  </data>
+  <data name="SettingsTaskbarIconStatusNotPinned" xml:space="preserve">
+    <value>Not pinned to taskbar</value>
+  </data>
+  <data name="SettingsFilterOrder" xml:space="preserve">
+    <value>Řazení filtrů</value>
+  </data>
+  <data name="SettingsMaxTabItems" xml:space="preserve">
+    <value>Počet záložek filtrů</value>
+  </data>
+  <data name="SettingsMaxTabItemsHelp" xml:space="preserve">
+    <value>Určuje počet viditelných záložek filtrů</value>
+  </data>
+  <data name="SettingsForceWin10Styles" xml:space="preserve">
+    <value>Vynutit styly Windows 10</value>
+  </data>
+  <data name="SettingsForceWin10StylesHelp" xml:space="preserve">
+    <value>Použije styly Windows 10 pro zajištění kompatibility s úpravami hlavního panelu</value>
+  </data>
+  <data name="UpdateSuccessfulBannerHeader" xml:space="preserve">
+    <value>EverythingToolbar {version} byl úspěšně aktualizován!</value>
+  </data>
+  <data name="UpdateSuccessfulBannerText" xml:space="preserve">
+    <value>Pokud vám to usnadní život, zvažte příspěvek na podporu budoucích aktualizací.</value>
+  </data>
+  <data name="UpdateSuccessfulBannerDonate" xml:space="preserve">
+    <value>Přispět</value>
+  </data>
+  <data name="UpdateSuccessfulBannerDismiss" xml:space="preserve">
+    <value>Zavřít</value>
+  </data>
+  <data name="ShortcutOpenSystemContextMenu" xml:space="preserve">
+    <value>Otevřít kontextovou nabídku systému</value>
+  </data>
+  <data name="SettingsListFocusBehavior" xml:space="preserve">
+    <value>Chování při dosažení okraje seznamu</value>
+  </data>
+  <data name="SettingsListFocusBehaviorHelp" xml:space="preserve">
+    <value>Určuje, jak se bude chovat výběr při dosažení první nebo poslední položky seznamu výsledků</value>
+  </data>
+  <data name="FocusBehaviorClamp" xml:space="preserve">
+    <value>Zastavit na okraji</value>
+  </data>
+  <data name="FocusBehaviorRepeat" xml:space="preserve">
+    <value>Překlopit na opačný konec</value>
+  </data>
+  <data name="FocusBehaviorRepeatWithSearch" xml:space="preserve">
+    <value>Přejít na vyhledávací pole a překlopit</value>
+  </data>
+  <data name="SettingsUseSystemLanguage" xml:space="preserve">
+    <value>Použít jazyk systému</value>
+  </data>
+  <data name="MessageBoxRestartTitle" xml:space="preserve">
+    <value>Vyžadován restart</value>
+  </data>
+  <data name="MessageBoxRestartMessage" xml:space="preserve">
+    <value>K projevení změn jazyka je vyžadován restart. Chcete jej provést nyní?</value>
+  </data>
+  <data name="SettingsForceLegacySdk" xml:space="preserve">
+    <value>Force legacy SDK</value>
+  </data>
+  <data name="SettingsForceLegacySdkHelp" xml:space="preserve">
+    <value>Always use the legacy IPC client, which may be more compatible but slower.</value>
+  </data>
+  <data name="SettingsSearchWindowBackground" xml:space="preserve">
+    <value>Search window background</value>
+  </data>
+  <data name="SettingsSearchWindowBackgroundHelp" xml:space="preserve">
+    <value>Choose the background tone for the search window</value>
+  </data>
+  <data name="SearchWindowBackgroundAutomatic" xml:space="preserve">
+    <value>Automatic</value>
+  </data>
+  <data name="SearchWindowBackgroundCustom" xml:space="preserve">
+    <value>Custom</value>
+  </data>
+  <data name="ColorPickerAlpha" xml:space="preserve">
+    <value>Alpha</value>
+  </data>
+  <data name="ColorPickerBrightness" xml:space="preserve">
+    <value>Brightness</value>
+  </data>
+  <data name="SettingsEnableResultOmissions" xml:space="preserve">
+    <value>Enable result omissions</value>
+  </data>
+  <data name="SettingsEnableResultOmissionsHelp" xml:space="preserve">
+    <value>Hide omitted files and folders from search results</value>
+  </data>
+  <data name="SettingsResults" xml:space="preserve">
+    <value>Results</value>
   </data>
 </root>

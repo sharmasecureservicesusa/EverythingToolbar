@@ -1,101 +1,119 @@
 ﻿using System;
 using System.Diagnostics;
 using System.IO;
-using EverythingToolbar.Helpers;
-using EverythingToolbar.Properties;
 using IWshRuntimeLibrary;
 using Microsoft.Win32;
+using NLog;
+using Shell32;
 using File = System.IO.File;
 
 namespace EverythingToolbar.Launcher
 {
     internal class Utils
     {
-        public static class WindowsVersion
+        private static readonly ILogger Logger = ToolbarLogger.GetLogger<Utils>();
+
+        public static bool IsTaskbarPinned()
         {
-            public static Version Windows10 = new Version(10, 0, 10240);
-            public static Version Windows10Anniversary = new Version(10, 0, 14393);
-            public static Version Windows11 = new Version(10, 0, 22000);
+            var taskBarPath = GetTaskbarShortcutPath();
+            return File.Exists(taskBarPath);
         }
 
         public static string GetTaskbarShortcutPath()
         {
-            const string relativePath = @"Microsoft\Internet Explorer\Quick Launch\User Pinned\TaskBar\EverythingToolbar.lnk";
-            return Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), relativePath);
-        }
+            var taskBarPath = Path.Combine(
+                Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
+                @"Microsoft\Internet Explorer\Quick Launch\User Pinned\TaskBar"
+            );
 
-        public static bool IsTaskbarCenterAligned()
-        {
-            ToolbarLogger.GetLogger<Utils>().Debug($"Windows version: {Environment.OSVersion.Version}");
-            
-            if (Settings.Default.isForceCenterAlignment)
-                return true;
-
-            if (Environment.OSVersion.Version < WindowsVersion.Windows11)
-                return false;
-
-            using (RegistryKey key = Registry.CurrentUser.OpenSubKey(@"Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced"))
+            if (Directory.Exists(taskBarPath) && GetExecutablePath() is { } executablePath)
             {
-                object taskbarAlignment = key?.GetValue("TaskbarAl");
-                ToolbarLogger.GetLogger<Utils>().Debug($"taskbarAlignment: {taskbarAlignment}");
-                bool leftAligned = taskbarAlignment != null && (int)taskbarAlignment == 0;
-                return !leftAligned;
+                try
+                {
+                    var executableFileName = Path.GetFileName(executablePath);
+                    var lnkFiles = Directory.GetFiles(taskBarPath, "*.lnk");
+                    var shell = new Shell();
+                    foreach (var lnkFile in lnkFiles)
+                    {
+                        var folder = shell.NameSpace(Path.GetDirectoryName(lnkFile));
+                        var folderItem = folder.ParseName(Path.GetFileName(lnkFile));
+                        if (folderItem is { IsLink: true })
+                        {
+                            var link = (ShellLinkObject)folderItem.GetLink;
+                            var linkFileName = Path.GetFileName(link.Path);
+
+                            if (linkFileName == executableFileName)
+                                return lnkFile;
+                        }
+                    }
+                }
+                catch (Exception e)
+                {
+                    Logger.Error(e, "Failed to scan taskbar icon links. Using default path...");
+                }
             }
+
+            return Path.Combine(taskBarPath, "EverythingToolbar.lnk");
         }
 
-        public static bool GetWindowsSearchEnabledState()
+        public static void ChangeTaskbarPinIcon(string iconName, bool restartExplorer)
         {
-            using (RegistryKey key = Registry.CurrentUser.OpenSubKey(@"Software\Microsoft\Windows\CurrentVersion\Search"))
-            {
-                object searchboxTaskbarMode = key?.GetValue("SearchboxTaskbarMode");
-                return searchboxTaskbarMode != null && (int)searchboxTaskbarMode > 0;
-            }
-        }
+            if (GetExecutablePath() is not { } executableFilename)
+                return;
 
-        public static void SetWindowsSearchEnabledState(bool enabled)
-        {
-            using (RegistryKey key = Registry.CurrentUser.OpenSubKey(@"Software\Microsoft\Windows\CurrentVersion\Search", true))
-            {
-                key.SetValue("SearchboxTaskbarMode", enabled ? 1 : 0);
-            }
-        }
-
-        public static bool GetAutostartState()
-        {
-            using (RegistryKey key = Registry.CurrentUser.OpenSubKey(@"Software\Microsoft\Windows\CurrentVersion\Run"))
-            {
-                return key?.GetValue("EverythingToolbar") != null;
-            }
-        }
-
-        public static void SetAutostartState(bool enabled)
-        {
-            using (RegistryKey key = Registry.CurrentUser.OpenSubKey(@"Software\Microsoft\Windows\CurrentVersion\Run", true))
-            {
-                if (enabled)
-                    key.SetValue("EverythingToolbar", "\"" + Process.GetCurrentProcess().MainModule.FileName + "\"");
-                else
-                    key.DeleteValue("EverythingToolbar", false);
-            }
-        }
-
-        public static void ChangeTaskbarPinIcon(string iconName)
-        {
-            string taskbarShortcutPath = GetTaskbarShortcutPath();
+            var taskbarShortcutPath = GetTaskbarShortcutPath();
 
             if (File.Exists(taskbarShortcutPath))
                 File.Delete(taskbarShortcutPath);
 
-            WshShell shell = new WshShell();
-            IWshShortcut shortcut = (IWshShortcut)shell.CreateShortcut(taskbarShortcutPath);
-            shortcut.TargetPath = Process.GetCurrentProcess().MainModule.FileName;
+            var shell = new WshShell();
+            var shortcut = (IWshShortcut)shell.CreateShortcut(taskbarShortcutPath);
+            shortcut.TargetPath = executableFilename;
             shortcut.IconLocation = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, iconName);
             shortcut.Save();
 
-            foreach (Process process in Process.GetProcessesByName("explorer"))
-            {
+            if (!restartExplorer)
+                return;
+
+            foreach (var process in Process.GetProcessesByName("explorer"))
                 process.Kill();
+        }
+
+        public static string GetThemedAppIconPath(bool absolute = false)
+        {
+            var relativePath = "Icons/Medium.ico";
+
+            try
+            {
+                using RegistryKey? key = Registry.CurrentUser.OpenSubKey(
+                    @"Software\Microsoft\Windows\CurrentVersion\Themes\Personalize"
+                );
+                object? systemUsesLightTheme = key?.GetValue("SystemUsesLightTheme");
+                if (systemUsesLightTheme != null && (int)systemUsesLightTheme == 1)
+                {
+                    relativePath = "Icons/Light.ico";
+                }
+                else
+                {
+                    relativePath = "Icons/Dark.ico";
+                }
             }
+            catch (Exception)
+            {
+                Logger.Error("Failed to get icon name.");
+            }
+
+            if (absolute)
+                return Path.Combine(AppDomain.CurrentDomain.BaseDirectory, relativePath);
+            return relativePath;
+        }
+
+        private static string? GetExecutablePath()
+        {
+            if (Process.GetCurrentProcess().MainModule is not { } mainModule)
+                return null;
+
+            return mainModule.FileName;
         }
     }
 }

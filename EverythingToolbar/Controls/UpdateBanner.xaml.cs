@@ -1,86 +1,90 @@
 ﻿using System;
-using System.Collections.Generic;
 using System.Diagnostics;
-using System.Linq;
-using System.Net;
 using System.Net.Http;
 using System.Reflection;
-using System.Runtime.Serialization;
-using System.Runtime.Serialization.Json;
+using System.Text.Json;
+using System.Text.Json.Serialization;
 using System.Threading.Tasks;
 using System.Windows;
-using EverythingToolbar.Helpers;
-using EverythingToolbar.Properties;
+using CommunityToolkit.Mvvm.DependencyInjection;
 using NLog;
 
 namespace EverythingToolbar.Controls
 {
     public partial class UpdateBanner
     {
-        private Version _latestVersion;
+        private Version? _latestVersion;
         private static readonly ILogger Logger = ToolbarLogger.GetLogger<UpdateBanner>();
-        private static readonly string ApiUrl = "https://api.github.com/repos/srwi/EverythingToolbar/releases";
+        private static readonly HttpClient HttpClient = new();
+        private static readonly string LatestReleaseApiUrl =
+            "https://api.github.com/repos/srwi/EverythingToolbar/releases/latest";
         private static readonly string LatestReleaseUrl = "https://github.com/srwi/EverythingToolbar/releases/latest";
-        
+        private readonly ISettings _settings = Ioc.Default.GetRequiredService<ISettings>();
+
+        static UpdateBanner()
+        {
+            HttpClient.DefaultRequestHeaders.UserAgent.ParseAdd("EverythingToolbar");
+        }
+
         public UpdateBanner()
         {
             InitializeComponent();
         }
 
-        private static async Task<Version> GetLatestStableReleaseVersion()
+        private static async Task<Version?> GetLatestStableReleaseVersion()
         {
             try
             {
-                ServicePointManager.SecurityProtocol = SecurityProtocolType.Tls12;
-                using (var client = new HttpClient())
-                {
-                    client.DefaultRequestHeaders.UserAgent.ParseAdd("EverythingToolbar");
+                var response = await HttpClient.GetAsync(LatestReleaseApiUrl);
+                if (!response.IsSuccessStatusCode)
+                    return null;
 
-                    var response = await client.GetAsync(ApiUrl);
-                    if (response.IsSuccessStatusCode)
-                    {
-                        var jsonStream = await response.Content.ReadAsStreamAsync();
-                        var serializer = new DataContractJsonSerializer(typeof(List<Release>));
-                        var releases = (List<Release>)serializer.ReadObject(jsonStream);
-                        var stableReleases = releases.Where(r => !r.Prerelease).ToList();
-                        var latestStableRelease = stableReleases.FirstOrDefault();
-                        if (latestStableRelease != null)
-                        {
-                            return new Version(latestStableRelease.TagName);
-                        }
-                    }
-                }
+                await using var jsonStream = await response.Content.ReadAsStreamAsync();
+                var release = await JsonSerializer.DeserializeAsync<Release>(jsonStream);
+                if (release?.TagName == null)
+                    return null;
+
+                var versionString = release.TagName.TrimStart('v', 'V');
+                return new Version(versionString);
             }
             catch
             {
                 Logger.Info("Failed to get latest release version.");
             }
-            
+
             return null;
         }
 
         private async void OnLoaded(object sender, RoutedEventArgs e)
         {
-            if (!Settings.Default.isUpdateNotificationsEnabled)
-                return;
-            
-            var assemblyVersion = Assembly.GetExecutingAssembly().GetName().Version;
-            _latestVersion = await GetLatestStableReleaseVersion();
-            
-            if (_latestVersion == null || _latestVersion == TryGetSkippedUpdate())
-                return;
-            if (assemblyVersion == null || assemblyVersion.CompareTo(_latestVersion) >= 0)
-                return;
-            
-            LatestVersionRun.Text = _latestVersion.ToString();
-            Visibility = Visibility.Visible;
+            try
+            {
+                if (!_settings.IsUpdateNotificationsEnabled)
+                    return;
+
+                var latestVersion = await CheckForUpdateAsync();
+
+                if (latestVersion == null || latestVersion == TryGetSkippedUpdate())
+                    return;
+
+                _latestVersion = latestVersion;
+                if (FindName("Banner") is GenericBanner banner)
+                {
+                    banner.Text = $"{Properties.Resources.UpdateBannerText} {_latestVersion}";
+                }
+                Visibility = Visibility.Visible;
+            }
+            catch (Exception ex)
+            {
+                Logger.Error("Failed to check for updates: {Message}", ex.Message);
+            }
         }
 
-        private static Version TryGetSkippedUpdate()
+        private Version? TryGetSkippedUpdate()
         {
             try
             {
-                return new Version(Settings.Default.skippedUpdate);
+                return new Version(_settings.SkippedUpdate);
             }
             catch
             {
@@ -88,25 +92,37 @@ namespace EverythingToolbar.Controls
             }
         }
 
-        private void OnDownloadClicked(object sender, RoutedEventArgs e)
+        private void OnDownloadClicked(object sender, EventArgs e)
         {
-            Process.Start(LatestReleaseUrl);
+            Process.Start(new ProcessStartInfo(LatestReleaseUrl) { UseShellExecute = true });
         }
 
-        private void OnSkipUpdateClicked(object sender, RoutedEventArgs e)
+        private void OnSkipUpdateClicked(object sender, EventArgs e)
         {
-            Settings.Default.skippedUpdate = _latestVersion.ToString();
+            if (_latestVersion != null)
+            {
+                _settings.SkippedUpdate = _latestVersion.ToString();
+            }
             Visibility = Visibility.Collapsed;
         }
 
-        [DataContract]
-        private class Release
+        public static async Task<Version?> CheckForUpdateAsync()
         {
-            [DataMember(Name = "tag_name")]
-            public string TagName { get; set; }
+            var assemblyVersion = Assembly.GetExecutingAssembly().GetName().Version;
+            var latestVersion = await GetLatestStableReleaseVersion();
 
-            [DataMember(Name = "prerelease")]
-            public bool Prerelease { get; set; }
+            if (latestVersion == null)
+                return null;
+            if (assemblyVersion == null || assemblyVersion.CompareTo(latestVersion) >= 0)
+                return null;
+
+            return latestVersion;
+        }
+
+        private sealed class Release
+        {
+            [JsonPropertyName("tag_name")]
+            public string TagName { get; set; } = string.Empty;
         }
     }
 }

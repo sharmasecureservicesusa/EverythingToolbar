@@ -1,97 +1,287 @@
 ﻿using System;
+using System.Collections.Generic;
+using System.ComponentModel;
 using System.IO;
 using System.Windows;
-using System.Windows.Forms;
+using System.Windows.Input;
+using System.Windows.Interop;
+using System.Windows.Media.Animation;
 using System.Windows.Media.Imaging;
-using EverythingToolbar.Properties;
-using MessageBox = System.Windows.MessageBox;
-using RadioButton = System.Windows.Controls.RadioButton;
+using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.DependencyInjection;
+using CommunityToolkit.Mvvm.Messaging;
+using EverythingToolbar.Controls;
+using NLog;
+using MessageBoxResult = Wpf.Ui.Controls.MessageBoxResult;
 
 namespace EverythingToolbar.Launcher
 {
+    [ObservableObject]
     public partial class SetupAssistant
     {
         private readonly string _taskbarShortcutPath = Utils.GetTaskbarShortcutPath();
-        private readonly NotifyIcon _icon;
-        private const int TotalPages = 3;
-        private int _unlockedPages = 1;
-        private bool _iconHasChanged;
-        private FileSystemWatcher _watcher;
+        private readonly TrayIcon _icon;
+        private bool _iconUpdateRequired;
+        private bool _isConfirmingClose;
+        private FileSystemWatcher? _watcher;
+        private RegistryValueWatcher? _taskbarAlignmentWatcher;
+        private readonly WindowsPolicy _windowsPolicy = Ioc.Default.GetRequiredService<WindowsPolicy>();
+        private readonly ISettings _settings = Ioc.Default.GetRequiredService<ISettings>();
+        private readonly IAutostart _autostart = Ioc.Default.GetRequiredService<IAutostart>();
+        private static readonly ILogger Logger = ToolbarLogger.GetLogger<SetupAssistant>();
 
-        public SetupAssistant(NotifyIcon icon)
+        public ISettings Settings => _settings;
+
+        [ObservableProperty]
+        private bool _windowsSearchHidden = !SystemSettings.GetWindowsSearchEnabledState();
+
+        partial void OnWindowsSearchHiddenChanged(bool value)
         {
+            SystemSettings.SetWindowsSearchEnabledState(!value);
+        }
+
+        [ObservableProperty]
+        private bool _autostartEnabled;
+
+        partial void OnAutostartEnabledChanged(bool value)
+        {
+            _autostart.IsEnabled = value;
+        }
+
+        [ObservableProperty]
+        private bool _isTaskbarWindowSupported;
+
+        public bool PreferencesUnlocked => CurrentStep == 1 || _windowsPolicy.IsTaskbarWindowActive();
+
+        public bool IsPinned => CurrentStep == 1;
+
+        public bool IsPinOptionAvailable => IsPinned || !_settings.TaskbarWindowEnabled;
+        public bool IsWindowOptionAvailable => _settings.TaskbarWindowEnabled || !IsPinned;
+
+        // Display text is localized; the stored value stays the invariant "Left"/"Right".
+        public List<KeyValuePair<string, string>> TaskbarWindowAlignmentOptions { get; } =
+        [
+            new(EverythingToolbar.Properties.Resources.SettingsTaskbarWindowAlignmentLeft, "Left"),
+            new(EverythingToolbar.Properties.Resources.SettingsTaskbarWindowAlignmentRight, "Right"),
+        ];
+
+        [ObservableProperty]
+        private bool _allowLeftAlignment;
+
+        [ObservableProperty]
+        private int _currentStep;
+
+        partial void OnCurrentStepChanged(int value)
+        {
+            OnPropertyChanged(nameof(IsPinned));
+            OnPropertyChanged(nameof(IsPinOptionAvailable));
+            OnPropertyChanged(nameof(IsWindowOptionAvailable));
+            OnPropertyChanged(nameof(PreferencesUnlocked));
+        }
+
+        internal SetupAssistant(TrayIcon icon)
+        {
+            _isTaskbarWindowSupported = _windowsPolicy.CanEnableTaskbarWindow();
+            UpdateTaskbarWindowAlignment();
+
+            _autostartEnabled = _autostart.IsEnabled;
+
             InitializeComponent();
 
-            _icon = icon;
+            const double edgeMargin = 40;
+            double available = SystemParameters.WorkArea.Width - edgeMargin;
+            Width = Math.Min(IsTaskbarWindowSupported ? 960 : 600, available);
 
-            AutostartCheckBox.IsChecked = Utils.GetAutostartState();
-            HideWindowsSearchCheckBox.IsChecked = !Utils.GetWindowsSearchEnabledState();
-            CreateFileWatcher();
-            
+            DataContext = this;
+
+            _icon = icon;
+            _icon.Hide();
+
+            _settings.PropertyChanged += OnToolbarSettingsChanged;
+
+            CreateFileWatcher(_taskbarShortcutPath);
+            CreateTaskbarAlignmentWatcher();
+
+            Loaded += (_, _) => RefreshTaskbarWindowSupport();
+
             if (File.Exists(_taskbarShortcutPath))
             {
-                _unlockedPages = Math.Max(3, _unlockedPages);
-                Dispatcher.Invoke(() => { SelectPage(2); });
+                Dispatcher.Invoke(() =>
+                {
+                    CurrentStep = 1;
+                });
             }
-
-            Loaded += OnLoaded;
-        }
-
-        private void OnLoaded(object sender, RoutedEventArgs e)
-        {
-            _icon.Visible = false;
-
-            foreach (RadioButton radio in IconRadioButtons.Children)
+            else
             {
-                if ((string)radio.Tag == Settings.Default.iconName)
-                    radio.IsChecked = true;
+                SetAppIcon();
+                Loaded += (_, _) => FlashTaskbarIcon();
             }
-
-            _iconHasChanged = false;
         }
 
-        private void CreateFileWatcher()
+        private void OnToolbarSettingsChanged(object? sender, PropertyChangedEventArgs e)
         {
+            if (e.PropertyName == nameof(_settings.TaskbarWindowEnabled))
+            {
+                OnPropertyChanged(nameof(PreferencesUnlocked));
+                OnPropertyChanged(nameof(IsPinOptionAvailable));
+                OnPropertyChanged(nameof(IsWindowOptionAvailable));
+            }
+        }
+
+        private void FlashTaskbarIcon()
+        {
+            NativeMethods.FlashWindow(new WindowInteropHelper(this).Handle, true);
+        }
+
+        private void RefreshTaskbarWindowSupport()
+        {
+            IsTaskbarWindowSupported = _windowsPolicy.CanEnableTaskbarWindow();
+            UpdateTaskbarWindowAlignment();
+            CreateTaskbarAlignmentWatcher();
+        }
+
+        private void CreateTaskbarAlignmentWatcher()
+        {
+            if (!IsTaskbarWindowSupported || _taskbarAlignmentWatcher != null)
+                return;
+
+            _taskbarAlignmentWatcher = new RegistryValueWatcher(
+                @"Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced"
+            );
+            _taskbarAlignmentWatcher.Changed += OnTaskbarAlignmentChanged;
+        }
+
+        private void OnTaskbarAlignmentChanged()
+        {
+            Dispatcher.BeginInvoke(UpdateTaskbarWindowAlignment);
+        }
+
+        private void UpdateTaskbarWindowAlignment()
+        {
+            AllowLeftAlignment = _windowsPolicy.IsTaskbarCenterAligned();
+            if (!AllowLeftAlignment && _settings.TaskbarWindowAlignment == "Left")
+                _settings.TaskbarWindowAlignment = "Right";
+        }
+
+        private void SetAppIcon()
+        {
+            try
+            {
+                string iconPath = Utils.GetThemedAppIconPath();
+                Uri iconUri = new Uri("pack://siteoforigin:,,,/" + iconPath);
+                Icon = new BitmapImage(iconUri);
+            }
+            catch (Exception e)
+            {
+                Logger.Error(e, "Failed to set icon for setup assistant.");
+            }
+        }
+
+        private void CreateFileWatcher(string taskbarShortcutPath)
+        {
+            string pinnedIconName = Path.GetFileName(taskbarShortcutPath);
+            if (Path.GetDirectoryName(taskbarShortcutPath) is not { } pinnedIconsDir)
+            {
+                Logger.Error("Failed to get directory name for taskbar shortcut path.");
+                return;
+            }
+
+            try
+            {
+                // The directory might not exist on some systems (#523)
+                Directory.CreateDirectory(pinnedIconsDir);
+            }
+            catch (UnauthorizedAccessException e)
+            {
+                Logger.Error(e, "Failed to create pinned taskbar icons directory.");
+                return;
+            }
+
             _watcher = new FileSystemWatcher
             {
-                Path = Path.GetDirectoryName(_taskbarShortcutPath),
-                Filter = Path.GetFileName(_taskbarShortcutPath),
+                Path = pinnedIconsDir,
+                Filter = pinnedIconName,
                 NotifyFilter = NotifyFilters.FileName,
-                EnableRaisingEvents = true
+                EnableRaisingEvents = true,
             };
 
-            _watcher.Created += (source, e) =>
+            _watcher.Created += (_, _) =>
             {
-                _iconHasChanged = true;
-                _unlockedPages = Math.Max(3, _unlockedPages);
-                Dispatcher.Invoke(() => { SelectPage(2); });
+                _iconUpdateRequired = true;
+                Dispatcher.BeginInvoke(() =>
+                {
+                    CurrentStep = 1;
+                });
             };
-            _watcher.Deleted += (source, e) =>
+            _watcher.Deleted += (_, _) =>
             {
-                _unlockedPages = Math.Min(2, _unlockedPages);
-                Dispatcher.Invoke(() => { SelectPage(1); });
+                _iconUpdateRequired = false;
+                Dispatcher.BeginInvoke(() =>
+                {
+                    CurrentStep = 0;
+                });
             };
         }
 
-        private void HideWindowsSearchChanged(object sender, RoutedEventArgs e)
+        private void OnSecondStepClicked(object sender, MouseButtonEventArgs e)
         {
-            Utils.SetWindowsSearchEnabledState(HideWindowsSearchCheckBox.IsChecked != null &&
-                                               !(bool)HideWindowsSearchCheckBox.IsChecked);
+            if (!PreferencesUnlocked)
+            {
+                var storyboard = (Storyboard)FindResource("WiggleStoryboard");
+                storyboard.Begin();
+                FlashTaskbarIcon();
+                e.Handled = true;
+            }
         }
 
-        private void AutostartChanged(object sender, RoutedEventArgs e)
+        private async void OnClosing(object? sender, CancelEventArgs e)
         {
-            Utils.SetAutostartState(AutostartCheckBox.IsChecked != null && (bool)AutostartCheckBox.IsChecked);
+            if (CurrentStep != 0 || _windowsPolicy.IsTaskbarWindowActive())
+            {
+                if (_iconUpdateRequired)
+                {
+                    _settings.IconName = Utils.GetThemedAppIconPath();
+                    WeakReferenceMessenger.Default.Send(new TaskbarPinIconChanged(_settings.IconName));
+                }
+                return;
+            }
+
+            e.Cancel = true;
+            if (_isConfirmingClose)
+                return;
+
+            _isConfirmingClose = true;
+            MessageBoxResult result = await FluentMessageBox
+                .CreateYesNo(
+                    Properties.Resources.SetupAssistantExitWarningText,
+                    Properties.Resources.SetupAssistantExitWarningTitle
+                )
+                .ShowDialogAsync();
+            _isConfirmingClose = false;
+
+            if (result == MessageBoxResult.Primary)
+            {
+                _settings.IsSetupAssistantDisabled = true;
+                // Ensuring the user can access the setup assistant
+                _settings.IsTrayIconEnabled = true;
+                Closing -= OnClosing;
+                _ = Dispatcher.InvokeAsync(Close);
+            }
         }
 
-        private void OnCloseClicked(object sender, RoutedEventArgs e)
+        private void Close(object sender, RoutedEventArgs e)
         {
             Close();
         }
 
         private void OnClosed(object sender, EventArgs e)
         {
-            _icon.Visible = true;
+            _settings.PropertyChanged -= OnToolbarSettingsChanged;
+
+            if (_settings.IsTrayIconEnabled)
+                _icon.Show();
+            else
+                _icon.Hide();
 
             if (_watcher != null)
             {
@@ -99,50 +289,12 @@ namespace EverythingToolbar.Launcher
                 _watcher.Dispose();
             }
 
-            if (!_iconHasChanged)
-                return;
-
-            if (MessageBox.Show(Properties.Resources.SetupAssistantRestartExplorerDialogText,
-                    Properties.Resources.SetupAssistantRestartExplorerDialogTitle, MessageBoxButton.YesNo) ==
-                MessageBoxResult.Yes)
+            if (_taskbarAlignmentWatcher != null)
             {
-                Utils.ChangeTaskbarPinIcon(Settings.Default.iconName);
+                _taskbarAlignmentWatcher.Changed -= OnTaskbarAlignmentChanged;
+                _taskbarAlignmentWatcher.Dispose();
+                _taskbarAlignmentWatcher = null;
             }
-        }
-
-        private void OnIconRadioButtonChecked(object sender, RoutedEventArgs e)
-        {
-            Settings.Default.iconName = ((RadioButton)sender).Tag as string;
-            Icon = new BitmapImage(new Uri("pack://application:,,,/" + Settings.Default.iconName));
-            _iconHasChanged = true;
-
-            _unlockedPages = Math.Max(2, _unlockedPages);
-            UpdatePagination();
-        }
-
-        private void SelectPage(int page)
-        {
-            PaginationTabControl.SelectedIndex = page;
-            UpdatePagination();
-        }
-
-        private void UpdatePagination()
-        {
-            PreviousButton.IsEnabled = PaginationTabControl.SelectedIndex > 0;
-            NextButton.IsEnabled = PaginationTabControl.SelectedIndex < _unlockedPages - 1;
-            PaginationLabel.Text = $"{PaginationTabControl.SelectedIndex + 1} / {TotalPages}";
-        }
-
-        private void OnNextPageClicked(object sender, RoutedEventArgs e)
-        {
-            var nextPage = Math.Min(PaginationTabControl.SelectedIndex + 1, _unlockedPages - 1);
-            SelectPage(nextPage);
-        }
-
-        private void OnPreviousPageClicked(object sender, RoutedEventArgs e)
-        {
-            var previousPage = Math.Max(PaginationTabControl.SelectedIndex - 1, 0);
-            SelectPage(previousPage);
         }
     }
 }

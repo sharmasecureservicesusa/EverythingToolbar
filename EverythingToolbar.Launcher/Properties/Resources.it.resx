@@ -117,26 +117,14 @@
   <resheader name="writer">
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
-  <data name="ButtonClose" xml:space="preserve">
-    <value>Chiudi</value>
-  </data>
-  <data name="CheckboxEnable" xml:space="preserve">
-    <value>Abilita</value>
-  </data>
-  <data name="CheckboxHide" xml:space="preserve">
-    <value>Nascondi</value>
-  </data>
   <data name="ContextMenuQuit" xml:space="preserve">
     <value>Esci</value>
   </data>
-  <data name="ContextMenuRunSetupAssistant" xml:space="preserve">
-    <value>Esegui assistente installazione...</value>
+  <data name="ContextMenuSettings" xml:space="preserve">
+    <value>Impostazioni...</value>
   </data>
-  <data name="SetupAssistantSecondStepText" xml:space="preserve">
+  <data name="SetupAssistantPinToTaskbarHelp" xml:space="preserve">
     <value>Per aggiungere EverythingToolbar alla barra delle applicazioni fare click destro sulla sua icona e seleziona 'Aggiungi alla barra delle applicazioni'.</value>
-  </data>
-  <data name="SetupAssistantSecondStepTitle" xml:space="preserve">
-    <value>2. Aggiungi alla Barra delle applicazioni</value>
   </data>
   <data name="SetupAssistantRestartExplorerDialogText" xml:space="preserve">
     <value>Per aggiornare la barra delle applicazioni è necessario riavviare Esplora Risorse. Riavviarlo ora?</value>
@@ -144,25 +132,64 @@
   <data name="SetupAssistantRestartExplorerDialogTitle" xml:space="preserve">
     <value>Riavvia esplora risorse</value>
   </data>
-  <data name="SetupAssistantThirdStepText" xml:space="preserve">
-    <value>A scelta l'icona originale della ricerca di Windows può essere nascosta.</value>
-  </data>
-  <data name="SetupAssistantThirdStepTitle" xml:space="preserve">
-    <value>3. Nascondi ricerca di Windows</value>
-  </data>
-  <data name="SetupAssistantFourthStepText" xml:space="preserve">
-    <value>Si consiglia di avviare EverythingToolbar automaticamente all'avvio del sistema.</value>
-  </data>
-  <data name="SetupAssistantFourthStepTitle" xml:space="preserve">
-    <value>4. Configura avvio automatico</value>
-  </data>
   <data name="SetupAssistantTitle" xml:space="preserve">
     <value>Assistente Configurazione EverythingToolbar</value>
   </data>
-  <data name="SetupAssistantFirstStepText" xml:space="preserve">
-    <value>Scegli una delle seguenti icone per la barra delle applicazioni:</value>
+  <data name="SetupAssistantExitWarningText" xml:space="preserve">
+    <value>Sei sicuro di voler uscire dall'assistente di configurazione? L'icona nell'area di notifica verrà attivata, così potrai comunque aprire le impostazioni di EverythingToolbar e configurare l'integrazione con la barra delle applicazioni in un secondo momento. Puoi anche aprire la ricerca in qualsiasi momento con la scorciatoia da tastiera.</value>
   </data>
-  <data name="SetupAssistantFirstStepTitle" xml:space="preserve">
-    <value>Icona barra delle applicazioni</value>
+  <data name="SetupAssistantExitWarningTitle" xml:space="preserve">
+    <value>Esci Dall'Assistente di Configurazione</value>
+  </data>
+  <data name="SetupAssistantPinToTaskbar" xml:space="preserve">
+    <value>Aggiungi alla Barra delle applicazioni</value>
+  </data>
+  <data name="SetupAssistantPreferences" xml:space="preserve">
+    <value>Preferenze</value>
+  </data>
+  <data name="SetupAssistantHideWindowsSearch" xml:space="preserve">
+    <value>Nascondi icona cerca di Windows</value>
+  </data>
+  <data name="SetupAssistantHideWindowsSearchHelp" xml:space="preserve">
+    <value>Nasconde l'icona cerca originale di Windows dalla barra delle applicazioni</value>
+  </data>
+  <data name="SetupAssistantEnableSystemTray" xml:space="preserve">
+    <value>Abilita icona area di notifica</value>
+  </data>
+  <data name="SetupAssistantEnableSystemTrayHelp" xml:space="preserve">
+    <value>Abilita icona area di notifica per un accesso rapido alle impostazioni</value>
+  </data>
+  <data name="SetupAssistantTaskbarWindowAlternativeHelp" xml:space="preserve">
+    <value>Embeds a search box on the taskbar</value>
+  </data>
+  <data name="SetupAssistantEnableAutostart" xml:space="preserve">
+    <value>Abilita avvio automatico</value>
+  </data>
+  <data name="SetupAssistantEnableAutostartHelp" xml:space="preserve">
+    <value>Avvia automaticamente EverythingToolbar all'avvio di Windows</value>
+  </data>
+  <data name="SetupAssistantDone" xml:space="preserve">
+    <value>Fatto</value>
+  </data>
+  <data name="SetupAssistantChooseAccess" xml:space="preserve">
+    <value>Choose how to open EverythingToolbar</value>
+  </data>
+  <data name="SetupAssistantOr" xml:space="preserve">
+    <value>oppure</value>
+  </data>
+  <data name="SetupAssistantTaskbarWindowOption" xml:space="preserve">
+    <value>Taskbar search box</value>
+  </data>
+  <data name="TrayIconDisableErrorMessage" xml:space="preserve">
+    <value>The system tray icon cannot be disabled when EverythingToolbar is neither pinned to the taskbar nor has the taskbar search box enabled. Please enable either first, or keep the system tray icon enabled to access settings.</value>
+  </data>
+  <data name="TrayIconDisableErrorTitle" xml:space="preserve">
+    <value>Cannot disable system tray icon</value>
+  </data>
+  <data name="TaskbarWindowDisabledTrayEnabledText" xml:space="preserve">
+    <value>The tray icon has been enabled so that EverythingToolbar remains accessible after disabling the taskbar search box.</value>
+  </data>
+  <data name="TaskbarWindowDisabledTrayEnabledTitle" xml:space="preserve">
+    <value>Tray icon enabled</value>
   </data>
 </root>

@@ -1,420 +1,522 @@
 using System;
 using System.Collections.Generic;
-using System.Collections.Specialized;
+using System.ComponentModel;
 using System.Linq;
 using System.Windows;
 using System.Windows.Controls;
-using System.Windows.Data;
+using System.Windows.Controls.Primitives;
 using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Threading;
-using EverythingToolbar.Behaviors;
-using EverythingToolbar.Data;
-using EverythingToolbar.Helpers;
-using EverythingToolbar.Properties;
+using CommunityToolkit.Mvvm.DependencyInjection;
+using EverythingToolbar.Core.Data;
+using EverythingToolbar.Icons;
+using EverythingToolbar.ViewModels;
 
 namespace EverythingToolbar.Controls
 {
     public partial class SearchResultsView
     {
-        private SearchResult SelectedItem => SearchResultsListView.SelectedItem as SearchResult;
-        private Point dragStart;
+        public static readonly DependencyProperty SelectedSearchResultProperty = DependencyProperty.Register(
+            nameof(SelectedSearchResult),
+            typeof(SearchResult),
+            typeof(SearchResultsView),
+            new PropertyMetadata(null)
+        );
+
+        public SearchResult? SelectedSearchResult
+        {
+            get => (SearchResult?)GetValue(SelectedSearchResultProperty);
+            set => SetValue(SelectedSearchResultProperty, value);
+        }
+
+        private Point _dragStart;
+        private int _lastScrolledIndex = -1;
+        private ScrollViewer? _scrollViewer;
+        private Action? _focusSelectedItem;
+        private int? _touchId;
+        private readonly DispatcherTimer _busyIndicatorTimer;
+        private const int BusyIndicatorDelayMilliseconds = 2000;
+        private readonly SearchResultsViewModel _viewModel = Ioc.Default.GetRequiredService<SearchResultsViewModel>();
+        private readonly DetailsView _detailsView;
 
         public SearchResultsView()
         {
             InitializeComponent();
 
-            SearchResultsListView.ItemsSource = EverythingSearch.Instance.SearchResults;
-            ((INotifyCollectionChanged)SearchResultsListView.Items).CollectionChanged += AutoSelectFirstResult;
+            _detailsView = new DetailsView(
+                SearchResultsListView,
+                _viewModel.Settings,
+                Ioc.Default.GetRequiredService<SearchState>()
+            );
 
-            EventDispatcher.Instance.GlobalKeyEvent += OnKeyPressed;
             SearchResultsListView.PreviewKeyDown += OnKeyPressed;
+            SearchResultsListView.SelectionChanged += OnListSelectionChanged;
+            SearchResultsListView.PreviewMouseLeftButtonDown += OnPreviewLeftMouseButtonDown;
 
-            // Mouse events and context menu must be added to the ItemContainerStyle each time it gets updated
-            Loaded += (s, e) =>
+            SearchResultsListView.AddHandler(
+                ScrollViewer.ScrollChangedEvent,
+                new ScrollChangedEventHandler(OnScrollChanged)
+            );
+            SearchResultsListView.AddHandler(
+                Thumb.DragStartedEvent,
+                new DragStartedEventHandler(OnScrollBarDragStarted)
+            );
+            SearchResultsListView.AddHandler(
+                Thumb.DragCompletedEvent,
+                new DragCompletedEventHandler(OnScrollBarDragCompleted)
+            );
+
+            _busyIndicatorTimer = new DispatcherTimer
             {
-                RegisterItemContainerStyleProperties(null, null);
-                ThemeAwareness.ResourceChanged += RegisterItemContainerStyleProperties;
+                Interval = TimeSpan.FromMilliseconds(BusyIndicatorDelayMilliseconds),
             };
+            _busyIndicatorTimer.Tick += BusyIndicatorTimerElapsed;
+
+            Unloaded += OnUnloaded;
         }
 
-        private void RegisterItemContainerStyleProperties(object sender, ResourcesChangedEventArgs e)
+        private void OnLoaded(object sender, RoutedEventArgs e)
         {
-            SearchResultsListView.ItemContainerStyle.Setters.Add(new EventSetter
-            {
-                Event = PreviewMouseLeftButtonUpEvent,
-                Handler = new MouseButtonEventHandler(SingleClickSearchResult)
-            });
-            SearchResultsListView.ItemContainerStyle.Setters.Add(new EventSetter
-            {
-                Event = PreviewMouseDoubleClickEvent,
-                Handler = new MouseButtonEventHandler(DoubleClickSearchResult)
-            });
-            SearchResultsListView.ItemContainerStyle.Setters.Add(new EventSetter
-            {
-                Event = PreviewMouseDownEvent,
-                Handler = new MouseButtonEventHandler(OnListViewItemMouseDown)
-            });
-            SearchResultsListView.ItemContainerStyle.Setters.Add(new EventSetter
-            {
-                Event = MouseMoveEvent,
-                Handler = new MouseEventHandler(OnListViewItemMouseMove)
-            });
-            SearchResultsListView.ItemContainerStyle.Setters.Add(new Setter()
-            {
-                Property = ContextMenuProperty,
-                Value = new Binding() { Source = Resources["ListViewItemContextMenu"] }
-            });
+            _viewModel.Session.PropertyChanged -= OnSessionPropertyChanged;
+            _viewModel.Session.PropertyChanged += OnSessionPropertyChanged;
+            _viewModel.Session.ResultsReset -= OnResultsReset;
+            _viewModel.Session.ResultsReset += OnResultsReset;
+
+            _viewModel.Session.Start();
+
+            // Let keyboard navigation move focus onto the selected item (see SearchCommands.SyncFocusToSelection).
+            _focusSelectedItem ??= FocusSelectedItem;
+            _viewModel.RegisterResultsList(_focusSelectedItem);
+
+            _viewModel.Session.AutoSelect();
         }
 
-        private void OnKeyPressed(object sender, KeyEventArgs e)
+        private void OnUnloaded(object sender, RoutedEventArgs e)
         {
-            if (e.Key == Key.Space)
-            {
-                PreviewSelectedFile();
-            }
-            else if (Keyboard.Modifiers == (ModifierKeys.Control | ModifierKeys.Shift) && e.Key == Key.Enter)
-            {
-                RunAsAdmin(this, null);
-            }
-            else if (Keyboard.Modifiers == ModifierKeys.Shift && e.Key == Key.Enter)
-            {
-                if (SearchResultsListView.SelectedItem == null)
-                    return;
+            if (_focusSelectedItem != null)
+                _viewModel.UnregisterResultsList(_focusSelectedItem);
 
-                var path = ((SearchResult)SearchResultsListView.SelectedItem).FullPathAndFileName;
-                EverythingSearch.Instance.OpenLastSearchInEverything(path);
-            }
-            else if (Keyboard.Modifiers == ModifierKeys.Control && e.Key == Key.Enter)
-            {
-                OpenFilePath(this, null);
-            }
-            else if (e.Key == Key.Enter)
-            {
-                if (SearchResultsListView.SelectedIndex >= 0)
-                    OpenSelectedSearchResult();
-                else
-                    SelectNextSearchResult();
-            }
-            else if (Keyboard.Modifiers == (ModifierKeys.Control | ModifierKeys.Shift) && e.Key == Key.C)
-            {
-                SelectedItem?.CopyPathToClipboard();
-            }
-            else if (Keyboard.Modifiers == ModifierKeys.Control && e.Key == Key.C)
-            {
-                SelectedItem?.CopyToClipboard();
-            }
-            else if (e.Key == Key.Up)
-            {
-                if (SearchResultsListView.SelectedIndex == 0 && !Settings.Default.isAutoSelectFirstResult)
+            _busyIndicatorTimer.Stop();
+
+            _viewModel.Session.PropertyChanged -= OnSessionPropertyChanged;
+            _viewModel.Session.ResultsReset -= OnResultsReset;
+        }
+
+        private void FocusSelectedItem()
+        {
+            // Defer past the pending scroll/layout so the container exists even after a jump (virtualization).
+            Dispatcher.BeginInvoke(
+                new Action(() =>
                 {
-                    SearchResultsListView.SelectedIndex = -1;
-                    EventDispatcher.Instance.InvokeSearchBoxFocused(this, EventArgs.Empty);
-                }
-                else
-                {
-                    SelectPreviousSearchResult();
-                }
-
-                e.Handled = true;
-            }
-            else if (e.Key == Key.Down)
-            {
-                SelectNextSearchResult();
-                e.Handled = true;
-            }
-            else if (e.Key == Key.PageUp)
-            {
-                PageUp();
-                e.Handled = true;
-            }
-            else if (e.Key == Key.PageDown)
-            {
-                PageDown();
-                e.Handled = true;
-            }
-            else if (e.Key == Key.Home)
-            {
-                SelectFirstSearchResult();
-                e.Handled = true;
-            }
-            else if (e.Key == Key.End)
-            {
-                SelectLastSearchResult();
-                e.Handled = true;
-            }
+                    var index = SearchResultsListView.SelectedIndex;
+                    if (
+                        index >= 0
+                        && SearchResultsListView.ItemContainerGenerator.ContainerFromIndex(index)
+                            is ListViewItem container
+                    )
+                        Keyboard.Focus(container);
+                }),
+                DispatcherPriority.Input
+            );
         }
 
-        private void AutoSelectFirstResult(object sender, NotifyCollectionChangedEventArgs e)
+        private void OnSessionPropertyChanged(object? sender, PropertyChangedEventArgs e)
         {
-            if (!Settings.Default.isAutoSelectFirstResult)
+            if (e.PropertyName == nameof(SearchSession.IsBusy))
+                OnCollectionIsBusyChanged();
+        }
+
+        private void OnListSelectionChanged(object sender, SelectionChangedEventArgs e)
+        {
+            var selectedIndex = SearchResultsListView.SelectedIndex;
+            if (selectedIndex < 0)
+            {
+                _lastScrolledIndex = -1;
+                return;
+            }
+
+            if (selectedIndex == _lastScrolledIndex)
                 return;
 
-            if (SearchResultsListView.SelectedItems.Count == 0 && !SearchResultsListView.Items.IsEmpty)
-                SearchResultsListView.SelectedIndex = 0;
+            _lastScrolledIndex = selectedIndex;
+
+            ScrollIndexIntoView(selectedIndex);
+        }
+
+        private void ScrollIndexIntoView(int index)
+        {
+            var scrollViewer = GetListScrollViewer();
+            if (scrollViewer == null)
+            {
+                // Template not realized yet; try item-based scrolling instead
+                if (SearchResultsListView.SelectedItem != null)
+                    SearchResultsListView.ScrollIntoView(SearchResultsListView.SelectedItem);
+                return;
+            }
+
+            if (index == 0)
+            {
+                scrollViewer.ScrollToTop();
+                return;
+            }
+
+            var viewportItems = scrollViewer.ViewportHeight;
+            if (viewportItems <= 0)
+                return;
+
+            var topItem = scrollViewer.VerticalOffset;
+
+            if (index < topItem)
+                scrollViewer.ScrollToVerticalOffset(index);
+            else if (index >= topItem + viewportItems)
+                scrollViewer.ScrollToVerticalOffset(Math.Max(0, index - viewportItems + 1));
+        }
+
+        private ScrollViewer? GetListScrollViewer()
+        {
+            if (_scrollViewer != null && SearchResultsListView.IsAncestorOf(_scrollViewer))
+                return _scrollViewer;
+
+            _scrollViewer = FindVisualChild<ScrollViewer>(SearchResultsListView);
+            return _scrollViewer;
+        }
+
+        internal static T? FindVisualChild<T>(DependencyObject parent)
+            where T : DependencyObject
+        {
+            var childCount = VisualTreeHelper.GetChildrenCount(parent);
+            for (var i = 0; i < childCount; i++)
+            {
+                var child = VisualTreeHelper.GetChild(parent, i);
+                if (child is T typed)
+                    return typed;
+
+                var descendant = FindVisualChild<T>(child);
+                if (descendant != null)
+                    return descendant;
+            }
+
+            return null;
+        }
+
+        private void OnResultsReset()
+        {
+            _lastScrolledIndex = -1;
+            GetListScrollViewer()?.ScrollToTop();
+            Dispatcher.BeginInvoke(_viewModel.Session.AutoSelect);
+        }
+
+        private void OnCollectionIsBusyChanged()
+        {
+            if (_viewModel.Session.IsBusy)
+            {
+                if (!_busyIndicatorTimer.IsEnabled)
+                {
+                    _busyIndicatorTimer.Start();
+                }
+            }
+            else
+            {
+                _busyIndicatorTimer.Stop();
+                SpinnerOverlay.Visibility = Visibility.Collapsed;
+                SearchResultsListView.Opacity = 1.0;
+            }
+        }
+
+        private void BusyIndicatorTimerElapsed(object? sender, EventArgs e)
+        {
+            _busyIndicatorTimer.Stop();
+
+            if (!_viewModel.Session.IsBusy)
+                return;
+
+            SpinnerOverlay.Visibility = Visibility.Visible;
+            SearchResultsListView.Opacity = 0.3;
         }
 
         private void OnScrollChanged(object sender, ScrollChangedEventArgs e)
         {
-            if (e.VerticalChange <= 0)
-                return;
-            
-            if (e.VerticalOffset > e.ExtentHeight - 2 * e.ViewportHeight)
+            _viewModel.Session.VisiblePageCount = Math.Max(1, (int)e.ViewportHeight);
+        }
+
+        private void OnScrollBarDragStarted(object sender, DragStartedEventArgs e)
+        {
+            _viewModel.Session.IsAsync = false;
+        }
+
+        private void OnScrollBarDragCompleted(object sender, DragCompletedEventArgs e)
+        {
+            _viewModel.Session.IsAsync = true;
+        }
+
+        private void OnPreviewLeftMouseButtonDown(object sender, MouseButtonEventArgs e)
+        {
+            // Prevents deselecting an item when Ctrl is held down and clicking on an already selected item
+            if (Keyboard.Modifiers == ModifierKeys.Control)
             {
-                EverythingSearch.Instance.QueryBatch(append: true);
-                ScrollToVerticalOffset(e.VerticalOffset);
+                if (e.OriginalSource is not DependencyObject source)
+                    return;
+
+                ListViewItem? item = ItemsControl.ContainerFromElement(SearchResultsListView, source) as ListViewItem;
+                if (item?.IsSelected == true)
+                    e.Handled = true;
             }
         }
 
-        private void ScrollToVerticalOffset(double verticalOffset)
+        private void OnKeyPressed(object? sender, KeyEventArgs e)
         {
-            Dispatcher.Invoke(() =>
+            if (e.Key == Key.Space)
             {
-                GetScrollViewer().ScrollToVerticalOffset(verticalOffset);
-            }, DispatcherPriority.ContextIdle);
-        }
-
-        private void SelectNextSearchResult()
-        {
-            SelectNthSearchResult(SearchResultsListView.SelectedIndex + 1);
-        }
-
-        private void SelectPreviousSearchResult()
-        {
-            SelectNthSearchResult(SearchResultsListView.SelectedIndex - 1);
-        }
-
-        public void SelectFirstSearchResult()
-        {
-            SelectNthSearchResult(0);
-        }
-
-        private void SelectLastSearchResult()
-        {
-            SelectNthSearchResult(SearchResultsListView.Items.Count - 1);
-        }
-
-        private void SelectNthSearchResult(int n)
-        {
-            if (n < 0 || n >= SearchResultsListView.Items.Count)
+                _viewModel.PreviewSelected();
+                e.Handled = true;
                 return;
-
-            SearchResultsListView.SelectedIndex = n;
-            SearchResultsListView.ScrollIntoView(SelectedItem);
-            FocusSelectedItem();
-        }
-
-        private int GetPageSize()
-        {
-            var itemIndex = Math.Max(SearchResultsListView.SelectedIndex, 0);
-            var item = SearchResultsListView.ItemContainerGenerator.ContainerFromIndex(itemIndex) as ListViewItem;
-            return (int)(SearchResultsListView.ActualHeight / item.ActualHeight);
-        }
-
-        private void PageUp()
-        {
-            if (SearchResultsListView.SelectedIndex < 0)
+            }
+            if (Keyboard.Modifiers == (ModifierKeys.Control | ModifierKeys.Shift) && e.Key == Key.C)
+            {
+                _viewModel.CopySelectedPath();
+                e.Handled = true;
                 return;
-
-            var stepSize = Math.Max(0, GetPageSize() - 1);
-            var newIndex = Math.Max(SearchResultsListView.SelectedIndex - stepSize, 0);
-            SearchResultsListView.SelectedIndex = newIndex;
-            SearchResultsListView.ScrollIntoView(SelectedItem);
-        }
-
-        private void PageDown()
-        {
-            if (SearchResultsListView.SelectedIndex < 0)
+            }
+            if (Keyboard.Modifiers == ModifierKeys.Control && e.Key == Key.C)
+            {
+                _viewModel.CopySelected();
+                e.Handled = true;
                 return;
-
-            var stepSize = Math.Max(0, GetPageSize() - 1);
-            var newIndex = Math.Min(SearchResultsListView.SelectedIndex + stepSize, SearchResultsListView.Items.Count - 1);
-            SearchResultsListView.SelectedIndex = newIndex;
-            SearchResultsListView.ScrollIntoView(SelectedItem);
-        }
-
-        private void OpenSelectedSearchResult()
-        {
-            if (SearchResultsListView.SelectedIndex == -1)
+            }
+            if (e.Key == Key.Escape)
+            {
+                _viewModel.HideWindow();
+                e.Handled = true;
                 return;
+            }
 
-            if (!Rules.HandleRule(SelectedItem))
-                SelectedItem?.Open();
-
-            SearchWindow.Instance.Hide();
+            if (_viewModel.TryHandleResultsGesture(e.Key, e.SystemKey, Keyboard.Modifiers))
+                e.Handled = true;
         }
 
         private void OpenFilePath(object sender, RoutedEventArgs e)
         {
-            SelectedItem?.OpenPath();
-            SearchWindow.Instance.Hide();
-        }
-
-        private void PreviewSelectedFile()
-        {
-            SelectedItem?.PreviewInQuickLook();
-            SelectedItem?.PreviewInSeer();
-        }
-
-        private ScrollViewer GetScrollViewer()
-        {
-            var listViewBorder = VisualTreeHelper.GetChild(SearchResultsListView, 0) as Decorator;
-            return listViewBorder?.Child as ScrollViewer;
+            _viewModel.OpenSelectedPath();
         }
 
         private void CopyPathToClipBoard(object sender, RoutedEventArgs e)
         {
-            SelectedItem?.CopyPathToClipboard();
+            _viewModel.CopySelectedPath();
+        }
+
+        private void CopyFileNameToClipboard(object sender, RoutedEventArgs e)
+        {
+            _viewModel.CopySelectedFileName();
         }
 
         private void OpenWith(object sender, RoutedEventArgs e)
         {
-            SelectedItem?.OpenWith();
-            SearchWindow.Instance.Hide();
+            _viewModel.OpenSelectedWith();
         }
 
         private void ShowInEverything(object sender, RoutedEventArgs e)
         {
-            SelectedItem?.ShowInEverything();
-            SearchWindow.Instance.Hide();
+            _viewModel.ShowSelectedInEverything();
         }
 
         private void CopyFile(object sender, RoutedEventArgs e)
         {
-            SelectedItem?.CopyToClipboard();
+            _viewModel.CopySelected();
         }
 
         private void SingleClickSearchResult(object sender, MouseEventArgs e)
         {
-            if (!Settings.Default.isDoubleClickToOpen)
-                Open(sender, e);
+            if (!_viewModel.IsDoubleClickToOpen)
+                OpenWithMouseClick();
         }
 
         private void DoubleClickSearchResult(object sender, MouseEventArgs e)
         {
-            if (Settings.Default.isDoubleClickToOpen)
-                Open(sender, e);
+            if (_viewModel.IsDoubleClickToOpen)
+                OpenWithMouseClick();
         }
 
         private void Open(object sender, RoutedEventArgs e)
         {
-            OpenSelectedSearchResult();
+            _viewModel.OpenSelected();
         }
 
-        private void Open(object sender, MouseEventArgs e)
+        private void OpenWithMouseClick()
         {
             switch (Keyboard.Modifiers)
             {
                 case ModifierKeys.Alt:
-                    SelectedItem?.ShowProperties();
-                    SearchWindow.Instance.Hide();
+                    _viewModel.ShowSelectedProperties();
                     break;
                 case ModifierKeys.Control:
-                    SelectedItem?.OpenPath();
-                    SearchWindow.Instance.Hide();
+                    _viewModel.OpenSelectedPath();
                     break;
                 case ModifierKeys.Shift:
-                    SelectedItem?.ShowInEverything();
-                    SearchWindow.Instance.Hide();
+                    _viewModel.ShowSelectedInEverything();
                     break;
                 default:
-                    OpenSelectedSearchResult();
+                    _viewModel.OpenSelected();
                     break;
             }
+            SearchResultsListView.SelectedIndex = -1;
         }
 
-        public void RunAsAdmin(object sender, RoutedEventArgs e)
+        private void RunAsAdmin(object sender, RoutedEventArgs e)
         {
-            SelectedItem?.RunAsAdmin();
-            SearchWindow.Instance.Hide();
+            _viewModel.RunSelectedAsAdmin();
         }
 
-        public void ShowFileProperties(object sender, RoutedEventArgs e)
+        private void ShowFileProperties(object sender, RoutedEventArgs e)
         {
-            SelectedItem?.ShowProperties();
-            SearchWindow.Instance.Hide();
+            _viewModel.ShowSelectedProperties();
         }
 
-        public void ShowFileWindowsContextMenu(object sender, RoutedEventArgs e)
+        private void ShowFileWindowsContextMenu(object sender, RoutedEventArgs e)
         {
-            SelectedItem?.ShowWindowsContextMenu();
+            _viewModel.ShowSelectedWindowsContextMenu();
         }
 
         private void OnOpenWithMenuLoaded(object sender, RoutedEventArgs e)
         {
-            MenuItem mi = sender as MenuItem;
+            if (sender is not MenuItem menuItem)
+                return;
 
-            while (mi.Items.Count > 3)
-                mi.Items.RemoveAt(0);
+            // Remove previously injected custom-action items (everything before the static separator),
+            // rather than assuming a fixed count of trailing static entries.
+            while (menuItem.Items.Count > 0 && menuItem.Items[0] is not Separator)
+                menuItem.Items.RemoveAt(0);
 
-            List<Rule> rules = Rules.LoadRules();
+            List<Rule> actions = _viewModel.LoadCustomActions();
 
-            if (rules.Count > 0)
-                (mi.Items[0] as MenuItem).Visibility = Visibility.Collapsed;
-            else
-                (mi.Items[0] as MenuItem).Visibility = Visibility.Visible;
-
-            for (int i = rules.Count - 1; i >= 0; i--)
+            if (actions.Count == 0)
             {
-                Rule rule = rules[i];
-                MenuItem ruleMenuItem = new MenuItem() { Header = rule.Name, Tag = rule.Command };
-                ruleMenuItem.Click += OpenWithRule;
-                mi.Items.Insert(0, ruleMenuItem);
+                menuItem.Items.Insert(
+                    0,
+                    new MenuItem { Header = Properties.Resources.ContextMenuOpenWithNoCustomActions, IsEnabled = false }
+                );
+                return;
+            }
+
+            for (int i = 0; i < actions.Count; i++)
+            {
+                Rule action = actions[i];
+                MenuItem actionMenuItem = new()
+                {
+                    Header = action.Name,
+                    Tag = action.Command,
+                    DataContext = action,
+                };
+                var actionIcon = CustomActionIcons.Load(action.Command);
+                if (actionIcon != null)
+                {
+                    actionMenuItem.Icon = new Image
+                    {
+                        Width = 16,
+                        Height = 16,
+                        Source = actionIcon,
+                    };
+                }
+                actionMenuItem.Click += OpenWithCustomAction;
+                menuItem.Items.Insert(i, actionMenuItem);
             }
         }
 
-        private void OpenWithRule(object sender, RoutedEventArgs e)
+        private void OpenWithCustomAction(object sender, RoutedEventArgs e)
         {
-            if (SearchResultsListView.SelectedItem == null)
+            if (SelectedSearchResult == null)
                 return;
-            
-            var searchResult = SearchResultsListView.SelectedItem as SearchResult;
-            var command = (sender as MenuItem).Tag?.ToString() ?? "";
-            Rules.HandleRule(searchResult, command);
+
+            var menuItem = sender as MenuItem;
+            var command = menuItem?.Tag?.ToString() ?? "";
+            _viewModel.TryRunCustomAction(SelectedSearchResult, command);
         }
 
         private void OnListViewItemMouseDown(object sender, MouseButtonEventArgs e)
         {
-            dragStart = PointToScreen(Mouse.GetPosition(this));
+            _dragStart = PointToScreen(Mouse.GetPosition(this));
         }
 
         private void OnListViewItemMouseMove(object sender, MouseEventArgs e)
         {
-            var diff = dragStart - PointToScreen(Mouse.GetPosition(this));
+            if (e.LeftButton != MouseButtonState.Pressed)
+                return;
 
-            if (e.LeftButton == MouseButtonState.Pressed &&
-                (Math.Abs(diff.X) > SystemParameters.MinimumHorizontalDragDistance ||
-                Math.Abs(diff.Y) > SystemParameters.MinimumVerticalDragDistance))
+            TryStartDragDrop(PointToScreen(Mouse.GetPosition(this)));
+        }
+
+        private void OnListViewItemTouchDown(object sender, TouchEventArgs e)
+        {
+            _touchId = e.TouchDevice.Id;
+            _dragStart = PointToScreen(e.GetTouchPoint(this).Position);
+        }
+
+        private void OnListViewItemTouchMove(object sender, TouchEventArgs e)
+        {
+            if (_touchId != e.TouchDevice.Id)
+                return;
+
+            if (TryStartDragDrop(PointToScreen(e.GetTouchPoint(this).Position)))
+                _touchId = null;
+        }
+
+        private void OnListViewItemTouchUp(object sender, TouchEventArgs e)
+        {
+            if (_touchId == e.TouchDevice.Id)
+                _touchId = null;
+        }
+
+        private bool TryStartDragDrop(Point currentPosition)
+        {
+            if (SelectedSearchResult == null)
+                return false;
+
+            var diff = _dragStart - currentPosition;
+
+            if (
+                Math.Abs(diff.X) <= SystemParameters.MinimumHorizontalDragDistance
+                && Math.Abs(diff.Y) <= SystemParameters.MinimumVerticalDragDistance
+            )
+                return false;
+
+            string[] files = [SelectedSearchResult.FullPathAndFileName];
+            var data = new DataObject(DataFormats.FileDrop, files);
+            data.SetData(DataFormats.Text, files[0]);
+            DragDrop.DoDragDrop(SearchResultsListView, data, DragDropEffects.All);
+            return true;
+        }
+
+        private void OnContextMenuOpening(object sender, ContextMenuEventArgs e)
+        {
+            if (SelectedSearchResult == null || _detailsView.IsInHeader(e.OriginalSource))
+                return;
+
+            if (_viewModel.IsSystemContextMenuDefault != (Keyboard.Modifiers == ModifierKeys.Shift))
             {
-                if (SearchResultsListView.SelectedItems.Count == 0)
-                    return;
-
-                string[] files = { SelectedItem?.FullPathAndFileName };
-                var data = new DataObject(DataFormats.FileDrop, files);
-                data.SetData(DataFormats.Text, files[0]);
-                DragDrop.DoDragDrop(SearchResultsListView, data, DragDropEffects.All);
+                _viewModel.ShowSelectedWindowsContextMenu();
+                e.Handled = true;
             }
         }
 
         private void OnContextMenuOpened(object sender, RoutedEventArgs e)
         {
-            var cm = sender as ContextMenu;
-            var mi = cm.Items[2] as MenuItem;
-
-            string[] extensions = { ".exe", ".bat", ".cmd" };
-            var isExecutable = SelectedItem.IsFile && extensions.Any(ext => SelectedItem.FullPathAndFileName.EndsWith(ext));
-
-            mi.Visibility = isExecutable ? Visibility.Visible : Visibility.Collapsed;
-        }
-
-        private void FocusSelectedItem()
-        {
-            if (Settings.Default.isAutoSelectFirstResult)
+            if (SelectedSearchResult == null)
                 return;
 
-            var selectedItem = (ListViewItem)SearchResultsListView.ItemContainerGenerator.ContainerFromItem(SelectedItem);
-            if (selectedItem != null)
-                Keyboard.Focus(selectedItem);
+            var runAsAdminItem = (sender as ContextMenu)
+                ?.Items.OfType<MenuItem>()
+                .FirstOrDefault(mi => mi.Name == "OpenAsAdminMenuItem");
+            if (runAsAdminItem == null)
+                return;
+
+            string[] extensions = [".exe", ".bat", ".cmd"];
+            var isExecutable =
+                SelectedSearchResult.IsFile
+                && extensions.Any(ext =>
+                    SelectedSearchResult.FullPathAndFileName.EndsWith(ext, StringComparison.OrdinalIgnoreCase)
+                );
+
+            runAsAdminItem.Visibility = isExecutable ? Visibility.Visible : Visibility.Collapsed;
         }
     }
 }
