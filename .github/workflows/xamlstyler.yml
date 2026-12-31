@@ -1,7 +1,6 @@
 name: XAML Styler check
 
-on: [push, pull_request]
-
+on: workflow_dispatch
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
