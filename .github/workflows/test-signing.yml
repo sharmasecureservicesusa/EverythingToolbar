@@ -1,23 +1,6 @@
 name: Test code signing
 
-on:
-  workflow_dispatch:
-    inputs:
-      arch:
-        description: 'Architecture to build and test-sign'
-        required: true
-        type: choice
-        options:
-          - x64
-          - arm64
-          - both
-        default: 'x64'
-      signing_policy_slug:
-        description: 'SignPath signing policy slug'
-        required: true
-        type: string
-        default: 'test-signing'
-
+on: workflow_dispatch
 permissions:
   contents: read
   actions: read
