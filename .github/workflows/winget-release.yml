@@ -1,14 +1,6 @@
 name: Publish to WinGet
 
-on:
-  release:
-    types: [released]
-  workflow_dispatch: 
-      inputs:
-        version_tag:
-          description: 'Tag to run winget-releaser for'
-          required: true
-
+on: workflow_dispatch
 permissions:
   contents: read
 
