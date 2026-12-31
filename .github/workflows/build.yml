@@ -1,8 +1,6 @@
 name: Build solution
 
-on: [push, pull_request, workflow_dispatch]
-
-# Cancel superseded runs on the same ref (e.g. push + pull_request for one commit).
+on: workflow_dispatch
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
