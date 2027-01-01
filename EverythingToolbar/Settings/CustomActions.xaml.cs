@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Linq;
 using System.Windows;
@@ -18,6 +19,13 @@ namespace EverythingToolbar.Settings
 
         public ISettings Settings { get; } = Ioc.Default.GetRequiredService<ISettings>();
 
+        public List<KeyValuePair<string, FileType>> FileTypeOptions { get; } =
+        [
+            new(Properties.Resources.CustomActionsTypeAny, FileType.Any),
+            new(Properties.Resources.CustomActionsTypeFile, FileType.File),
+            new(Properties.Resources.CustomActionsTypeFolder, FileType.Folder),
+        ];
+
         public CustomActions()
         {
             InitializeComponent();
@@ -34,14 +42,14 @@ namespace EverythingToolbar.Settings
 
         private void OnUnloaded(object sender, RoutedEventArgs e)
         {
-            var autoApply = AutoApplyCustomActionsCheckbox.IsChecked == true;
-            if (TrySave(autoApply))
+            bool autoApply = AutoApplyCustomActionsCheckbox.IsChecked == true;
+            if (TrySave())
             {
                 Settings.IsAutoApplyCustomActions = autoApply;
             }
         }
 
-        private bool TrySave(bool isAutoApplyCustomActions)
+        private bool TrySave()
         {
             if (_actions.Any(r => string.IsNullOrEmpty(r.Name)))
             {
@@ -53,7 +61,7 @@ namespace EverythingToolbar.Settings
                     .ShowDialogAsync();
                 return false;
             }
-            if (isAutoApplyCustomActions && _actions.Any(r => !r.ExpressionValid))
+            if (_actions.Any(r => !r.ExpressionValid))
             {
                 FluentMessageBox
                     .CreateError(Properties.Resources.MessageBoxRegExInvalid, Properties.Resources.MessageBoxErrorTitle)
@@ -128,28 +136,6 @@ namespace EverythingToolbar.Settings
             DeleteButton.IsEnabled = DataGrid.SelectedIndex >= 0;
             MoveDownButton.IsEnabled = DataGrid.SelectedIndex + 1 < _actions.Count && DataGrid.SelectedIndex >= 0;
             MoveUpButton.IsEnabled = DataGrid.SelectedIndex > 0;
-
-            var typeColumn = DataGrid.Columns.FirstOrDefault(c =>
-                c.Header.ToString() == Properties.Resources.CustomActionsType
-            );
-            if (typeColumn is null)
-                return;
-
-            if (AutoApplyCustomActionsCheckbox.IsChecked == true)
-            {
-                typeColumn.Visibility = Visibility.Visible;
-                ExpressionColumn.Visibility = Visibility.Visible;
-            }
-            else
-            {
-                typeColumn.Visibility = Visibility.Collapsed;
-                ExpressionColumn.Visibility = Visibility.Collapsed;
-            }
-        }
-
-        private void CheckBox_Click(object sender, RoutedEventArgs e)
-        {
-            UpdateUi();
         }
     }
 }

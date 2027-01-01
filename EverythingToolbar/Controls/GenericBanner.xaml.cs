@@ -1,5 +1,6 @@
 using System;
 using System.Windows;
+using System.Windows.Input;
 using System.Windows.Media;
 
 namespace EverythingToolbar.Controls
@@ -32,6 +33,12 @@ namespace EverythingToolbar.Controls
             typeof(string),
             typeof(GenericBanner),
             new PropertyMetadata(string.Empty)
+        );
+
+        public static readonly DependencyProperty DismissCommandProperty = DependencyProperty.Register(
+            nameof(DismissCommand),
+            typeof(ICommand),
+            typeof(GenericBanner)
         );
 
         public static readonly DependencyProperty BannerColorProperty = DependencyProperty.Register(
@@ -70,6 +77,12 @@ namespace EverythingToolbar.Controls
         {
             get => (string)GetValue(SecondaryButtonTextProperty);
             set => SetValue(SecondaryButtonTextProperty, value);
+        }
+
+        public ICommand? DismissCommand
+        {
+            get => (ICommand?)GetValue(DismissCommandProperty);
+            set => SetValue(DismissCommandProperty, value);
         }
 
         public Brush BannerColor

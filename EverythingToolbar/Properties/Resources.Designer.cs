@@ -1535,15 +1535,6 @@ namespace EverythingToolbar.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to The search box is automatically right-aligned while the Windows taskbar icons are left-aligned. Set the taskbar icons to centered to choose the alignment.
-        /// </summary>
-        public static string SettingsTaskbarWindowAlignmentAutoRight {
-            get {
-                return ResourceManager.GetString("SettingsTaskbarWindowAlignmentAutoRight", resourceCulture);
-            }
-        }
-        
-        /// <summary>
         ///   Looks up a localized string similar to Controls the search box alignment on the taskbar.
         /// </summary>
         public static string SettingsTaskbarWindowAlignmentHelp {
@@ -1562,11 +1553,29 @@ namespace EverythingToolbar.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Left of taskbar icons.
+        /// </summary>
+        public static string SettingsTaskbarWindowAlignmentLeftOfIcons {
+            get {
+                return ResourceManager.GetString("SettingsTaskbarWindowAlignmentLeftOfIcons", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Right.
         /// </summary>
         public static string SettingsTaskbarWindowAlignmentRight {
             get {
                 return ResourceManager.GetString("SettingsTaskbarWindowAlignmentRight", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Right of taskbar icons.
+        /// </summary>
+        public static string SettingsTaskbarWindowAlignmentRightOfIcons {
+            get {
+                return ResourceManager.GetString("SettingsTaskbarWindowAlignmentRightOfIcons", resourceCulture);
             }
         }
         
@@ -1688,15 +1697,6 @@ namespace EverythingToolbar.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Copy full path to clipboard.
-        /// </summary>
-        public static string ShortcutCopyFullPath {
-            get {
-                return ResourceManager.GetString("ShortcutCopyFullPath", resourceCulture);
-            }
-        }
-        
-        /// <summary>
         ///   Looks up a localized string similar to Cycle through filters.
         /// </summary>
         public static string ShortcutCycleFilters {
@@ -1706,11 +1706,11 @@ namespace EverythingToolbar.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to File properties.
+        ///   Looks up a localized string similar to Focus and select search box.
         /// </summary>
-        public static string ShortcutFileProperties {
+        public static string ShortcutFocusSearchBox {
             get {
-                return ResourceManager.GetString("ShortcutFileProperties", resourceCulture);
+                return ResourceManager.GetString("ShortcutFocusSearchBox", resourceCulture);
             }
         }
         
@@ -1733,33 +1733,6 @@ namespace EverythingToolbar.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Open.
-        /// </summary>
-        public static string ShortcutOpen {
-            get {
-                return ResourceManager.GetString("ShortcutOpen", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Open in Everything.
-        /// </summary>
-        public static string ShortcutOpenInEverything {
-            get {
-                return ResourceManager.GetString("ShortcutOpenInEverything", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Open path.
-        /// </summary>
-        public static string ShortcutOpenPath {
-            get {
-                return ResourceManager.GetString("ShortcutOpenPath", resourceCulture);
-            }
-        }
-        
-        /// <summary>
         ///   Looks up a localized string similar to Open system context menu.
         /// </summary>
         public static string ShortcutOpenSystemContextMenu {
@@ -1778,20 +1751,20 @@ namespace EverythingToolbar.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Run as admin.
-        /// </summary>
-        public static string ShortcutRunAsAdmin {
-            get {
-                return ResourceManager.GetString("ShortcutRunAsAdmin", resourceCulture);
-            }
-        }
-        
-        /// <summary>
         ///   Looks up a localized string similar to Select filter.
         /// </summary>
         public static string ShortcutSelectFilter {
             get {
                 return ResourceManager.GetString("ShortcutSelectFilter", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Toggle preview pane.
+        /// </summary>
+        public static string ShortcutTogglePreviewPane {
+            get {
+                return ResourceManager.GetString("ShortcutTogglePreviewPane", resourceCulture);
             }
         }
         
@@ -1940,11 +1913,38 @@ namespace EverythingToolbar.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Cancel.
+        /// </summary>
+        public static string UpdateBannerCancel {
+            get {
+                return ResourceManager.GetString("UpdateBannerCancel", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Download.
         /// </summary>
         public static string UpdateBannerDownload {
             get {
                 return ResourceManager.GetString("UpdateBannerDownload", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Update.
+        /// </summary>
+        public static string UpdateBannerInstall {
+            get {
+                return ResourceManager.GetString("UpdateBannerInstall", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Try again.
+        /// </summary>
+        public static string UpdateBannerRetry {
+            get {
+                return ResourceManager.GetString("UpdateBannerRetry", resourceCulture);
             }
         }
         
@@ -1963,6 +1963,51 @@ namespace EverythingToolbar.Properties {
         public static string UpdateBannerText {
             get {
                 return ResourceManager.GetString("UpdateBannerText", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Could not check for updates..
+        /// </summary>
+        public static string UpdateCheckFailed {
+            get {
+                return ResourceManager.GetString("UpdateCheckFailed", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Downloading update... {progress}%.
+        /// </summary>
+        public static string UpdateDownloading {
+            get {
+                return ResourceManager.GetString("UpdateDownloading", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The update could not be installed..
+        /// </summary>
+        public static string UpdateFailed {
+            get {
+                return ResourceManager.GetString("UpdateFailed", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Installing update. EverythingToolbar will restart shortly..
+        /// </summary>
+        public static string UpdateInstalling {
+            get {
+                return ResourceManager.GetString("UpdateInstalling", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Windows Explorer will be restarted to install it..
+        /// </summary>
+        public static string UpdateRestartsExplorer {
+            get {
+                return ResourceManager.GetString("UpdateRestartsExplorer", resourceCulture);
             }
         }
         
@@ -2116,6 +2161,114 @@ namespace EverythingToolbar.Properties {
         public static string ColorPickerBrightness {
             get {
                 return ResourceManager.GetString("ColorPickerBrightness", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Light.
+        /// </summary>
+        public static string SettingsSearchIconLight {
+            get {
+                return ResourceManager.GetString("SettingsSearchIconLight", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Dark.
+        /// </summary>
+        public static string SettingsSearchIconDark {
+            get {
+                return ResourceManager.GetString("SettingsSearchIconDark", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Blue.
+        /// </summary>
+        public static string SettingsSearchIconBlue {
+            get {
+                return ResourceManager.GetString("SettingsSearchIconBlue", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Any.
+        /// </summary>
+        public static string CustomActionsTypeAny {
+            get {
+                return ResourceManager.GetString("CustomActionsTypeAny", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to File.
+        /// </summary>
+        public static string CustomActionsTypeFile {
+            get {
+                return ResourceManager.GetString("CustomActionsTypeFile", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Folder.
+        /// </summary>
+        public static string CustomActionsTypeFolder {
+            get {
+                return ResourceManager.GetString("CustomActionsTypeFolder", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Right Click.
+        /// </summary>
+        public static string KeyRightClick {
+            get {
+                return ResourceManager.GetString("KeyRightClick", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Space.
+        /// </summary>
+        public static string KeySpace {
+            get {
+                return ResourceManager.GetString("KeySpace", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Tab.
+        /// </summary>
+        public static string KeyTab {
+            get {
+                return ResourceManager.GetString("KeyTab", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Everything is not running..
+        /// </summary>
+        public static string EverythingNotRunning {
+            get {
+                return ResourceManager.GetString("EverythingNotRunning", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Start Everything.
+        /// </summary>
+        public static string StartEverything {
+            get {
+                return ResourceManager.GetString("StartEverything", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Loading Everything database....
+        /// </summary>
+        public static string LoadingEverythingDatabase {
+            get {
+                return ResourceManager.GetString("LoadingEverythingDatabase", resourceCulture);
             }
         }
     }

@@ -1,4 +1,5 @@
 using System.IO;
+using System.Net.Http;
 using CommunityToolkit.Mvvm.DependencyInjection;
 using Config.Net;
 using EverythingToolbar.Core.Platform;
@@ -12,23 +13,18 @@ namespace EverythingToolbar
     {
         private static bool IsInitialized;
 
-        public static void Initialize()
+        public static void Initialize(bool isDeskband)
         {
             if (IsInitialized)
                 return;
             IsInitialized = true;
 
             var services = new ServiceCollection();
+            services.AddSingleton(_ => new UpdateService(new HttpClient(), isDeskband));
             services.AddSettings().AddPlatformAdapters().AddSearchEngine().AddShellServices().AddViewModels();
 
             var provider = services.BuildServiceProvider();
             Ioc.Default.ConfigureServices(provider);
-
-            var settings = provider.GetRequiredService<ISettings>();
-
-            var router = provider.GetRequiredService<EverythingClientRouter>();
-            router.SetInstanceName(settings.InstanceName);
-            router.SetForceLegacySdk(settings.IsForceLegacySdk);
         }
     }
 
@@ -50,8 +46,7 @@ namespace EverythingToolbar
             return services
                 .AddSingleton<EverythingIpcClient>()
                 .AddSingleton<EverythingPipeClient>()
-                .AddSingleton<EverythingClientRouter>()
-                .AddSingleton<IEverythingClient>(sp => sp.GetRequiredService<EverythingClientRouter>())
+                .AddSingleton<IEverythingClientRouter, EverythingClientRouter>()
                 .AddSingleton<IClipboard, ClipboardAdapter>()
                 .AddSingleton<IShellDialogs, ShellDialogsAdapter>()
                 .AddSingleton<INotifier, NotifierAdapter>()
@@ -70,6 +65,7 @@ namespace EverythingToolbar
                 .AddSingleton<EverythingFilterProvider>()
                 .AddSingleton<FilterProvider>()
                 .AddSingleton<SearchState>()
+                .AddSingleton<EverythingConnection>()
                 .AddSingleton<SearchSession>()
                 .AddSingleton<SearchCommands>()
                 .AddSingleton<CustomActionService>()
@@ -94,6 +90,7 @@ namespace EverythingToolbar
         public static IServiceCollection AddViewModels(this IServiceCollection services)
         {
             return services
+                .AddSingleton<UpdateViewModel>()
                 .AddTransient<SearchResultsViewModel>()
                 .AddTransient<SearchResultPreviewPaneViewModel>()
                 .AddTransient<SearchBoxViewModel>()

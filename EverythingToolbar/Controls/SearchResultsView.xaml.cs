@@ -9,6 +9,7 @@ using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Threading;
 using CommunityToolkit.Mvvm.DependencyInjection;
+using EverythingToolbar.Behaviors;
 using EverythingToolbar.Core.Data;
 using EverythingToolbar.Icons;
 using EverythingToolbar.ViewModels;
@@ -35,6 +36,7 @@ namespace EverythingToolbar.Controls
         private ScrollViewer? _scrollViewer;
         private Action? _focusSelectedItem;
         private int? _touchId;
+        private bool _isSlowQuerySpinnerVisible;
         private readonly DispatcherTimer _busyIndicatorTimer;
         private const int BusyIndicatorDelayMilliseconds = 2000;
         private readonly SearchResultsViewModel _viewModel = Ioc.Default.GetRequiredService<SearchResultsViewModel>();
@@ -73,7 +75,14 @@ namespace EverythingToolbar.Controls
             };
             _busyIndicatorTimer.Tick += BusyIndicatorTimerElapsed;
 
+            IsVisibleChanged += OnIsVisibleChanged;
             Unloaded += OnUnloaded;
+        }
+
+        private void OnIsVisibleChanged(object sender, DependencyPropertyChangedEventArgs e)
+        {
+            if (IsLoaded)
+                _viewModel.Session.SetVisible(IsVisible);
         }
 
         private void OnLoaded(object sender, RoutedEventArgs e)
@@ -83,7 +92,8 @@ namespace EverythingToolbar.Controls
             _viewModel.Session.ResultsReset -= OnResultsReset;
             _viewModel.Session.ResultsReset += OnResultsReset;
 
-            _viewModel.Session.Start();
+            _viewModel.Session.SetVisible(IsVisible);
+            UpdateOverlays();
 
             // Let keyboard navigation move focus onto the selected item (see SearchCommands.SyncFocusToSelection).
             _focusSelectedItem ??= FocusSelectedItem;
@@ -94,6 +104,7 @@ namespace EverythingToolbar.Controls
 
         private void OnUnloaded(object sender, RoutedEventArgs e)
         {
+            _viewModel.Session.SetVisible(false);
             if (_focusSelectedItem != null)
                 _viewModel.UnregisterResultsList(_focusSelectedItem);
 
@@ -125,6 +136,8 @@ namespace EverythingToolbar.Controls
         {
             if (e.PropertyName == nameof(SearchSession.IsBusy))
                 OnCollectionIsBusyChanged();
+            else if (e.PropertyName == nameof(SearchSession.Status))
+                UpdateOverlays();
         }
 
         private void OnListSelectionChanged(object sender, SelectionChangedEventArgs e)
@@ -200,8 +213,21 @@ namespace EverythingToolbar.Controls
             return null;
         }
 
-        private void OnResultsReset()
+        private void OnResultsReset(bool preservePosition)
         {
+            if (preservePosition)
+            {
+                int savedIndex = _viewModel.Session.SelectedIndex;
+                Dispatcher.BeginInvoke(() =>
+                {
+                    int totalCount = _viewModel.Session.TotalCount;
+                    int restoredIndex = savedIndex >= 0 && totalCount > 0 ? Math.Min(savedIndex, totalCount - 1) : -1;
+                    _lastScrolledIndex = restoredIndex;
+                    _viewModel.Session.SelectedIndex = restoredIndex;
+                });
+                return;
+            }
+
             _lastScrolledIndex = -1;
             GetListScrollViewer()?.ScrollToTop();
             Dispatcher.BeginInvoke(_viewModel.Session.AutoSelect);
@@ -219,8 +245,8 @@ namespace EverythingToolbar.Controls
             else
             {
                 _busyIndicatorTimer.Stop();
-                SpinnerOverlay.Visibility = Visibility.Collapsed;
-                SearchResultsListView.Opacity = 1.0;
+                _isSlowQuerySpinnerVisible = false;
+                UpdateOverlays();
             }
         }
 
@@ -231,8 +257,33 @@ namespace EverythingToolbar.Controls
             if (!_viewModel.Session.IsBusy)
                 return;
 
-            SpinnerOverlay.Visibility = Visibility.Visible;
-            SearchResultsListView.Opacity = 0.3;
+            _isSlowQuerySpinnerVisible = true;
+            UpdateOverlays();
+        }
+
+        private void UpdateOverlays()
+        {
+            EverythingStatus status = _viewModel.Session.Status;
+            if (status != EverythingStatus.Ready)
+            {
+                _busyIndicatorTimer.Stop();
+                _isSlowQuerySpinnerVisible = false;
+            }
+
+            UnavailableOverlay.Visibility =
+                status == EverythingStatus.Unavailable ? Visibility.Visible : Visibility.Collapsed;
+
+            bool showSpinner =
+                status is EverythingStatus.Starting or EverythingStatus.LoadingDatabase || _isSlowQuerySpinnerVisible;
+            SpinnerOverlay.Visibility = showSpinner ? Visibility.Visible : Visibility.Collapsed;
+            SpinnerStatusText.Visibility =
+                status == EverythingStatus.LoadingDatabase ? Visibility.Visible : Visibility.Hidden;
+            SearchResultsListView.Opacity = showSpinner ? 0.3 : 1.0;
+        }
+
+        private void OnStartEverythingClicked(object sender, RoutedEventArgs e)
+        {
+            _viewModel.StartEverything();
         }
 
         private void OnScrollChanged(object sender, ScrollChangedEventArgs e)
@@ -377,9 +428,9 @@ namespace EverythingToolbar.Controls
             _viewModel.ShowSelectedWindowsContextMenu();
         }
 
-        private void OnOpenWithMenuLoaded(object sender, RoutedEventArgs e)
+        private void OnOpenWithSubmenuOpened(object sender, RoutedEventArgs e)
         {
-            if (sender is not MenuItem menuItem)
+            if (sender is not MenuItem menuItem || SelectedSearchResult == null)
                 return;
 
             // Remove previously injected custom-action items (everything before the static separator),
@@ -387,7 +438,7 @@ namespace EverythingToolbar.Controls
             while (menuItem.Items.Count > 0 && menuItem.Items[0] is not Separator)
                 menuItem.Items.RemoveAt(0);
 
-            List<Rule> actions = _viewModel.LoadCustomActions();
+            List<Rule> actions = _viewModel.GetMatchingCustomActions(SelectedSearchResult);
 
             if (actions.Count == 0)
             {
@@ -395,31 +446,34 @@ namespace EverythingToolbar.Controls
                     0,
                     new MenuItem { Header = Properties.Resources.ContextMenuOpenWithNoCustomActions, IsEnabled = false }
                 );
-                return;
+            }
+            else
+            {
+                for (int i = 0; i < actions.Count; i++)
+                {
+                    Rule action = actions[i];
+                    MenuItem actionMenuItem = new()
+                    {
+                        Header = action.Name,
+                        Tag = action.Command,
+                        DataContext = action,
+                    };
+                    var actionIcon = CustomActionIcons.Load(action.Command);
+                    if (actionIcon != null)
+                    {
+                        actionMenuItem.Icon = new Image
+                        {
+                            Width = 16,
+                            Height = 16,
+                            Source = actionIcon,
+                        };
+                    }
+                    actionMenuItem.Click += OpenWithCustomAction;
+                    menuItem.Items.Insert(i, actionMenuItem);
+                }
             }
 
-            for (int i = 0; i < actions.Count; i++)
-            {
-                Rule action = actions[i];
-                MenuItem actionMenuItem = new()
-                {
-                    Header = action.Name,
-                    Tag = action.Command,
-                    DataContext = action,
-                };
-                var actionIcon = CustomActionIcons.Load(action.Command);
-                if (actionIcon != null)
-                {
-                    actionMenuItem.Icon = new Image
-                    {
-                        Width = 16,
-                        Height = 16,
-                        Source = actionIcon,
-                    };
-                }
-                actionMenuItem.Click += OpenWithCustomAction;
-                menuItem.Items.Insert(i, actionMenuItem);
-            }
+            MenuAccessKeys.Apply(menuItem);
         }
 
         private void OpenWithCustomAction(object sender, RoutedEventArgs e)
@@ -495,22 +549,28 @@ namespace EverythingToolbar.Controls
             {
                 _viewModel.ShowSelectedWindowsContextMenu();
                 e.Handled = true;
+                return;
+            }
+
+            if (Resources["ListViewItemContextMenu"] is ContextMenu contextMenu)
+            {
+                UpdateRunAsAdminVisibility(contextMenu);
             }
         }
 
-        private void OnContextMenuOpened(object sender, RoutedEventArgs e)
+        private void UpdateRunAsAdminVisibility(ContextMenu contextMenu)
         {
             if (SelectedSearchResult == null)
                 return;
 
-            var runAsAdminItem = (sender as ContextMenu)
-                ?.Items.OfType<MenuItem>()
+            MenuItem? runAsAdminItem = contextMenu
+                .Items.OfType<MenuItem>()
                 .FirstOrDefault(mi => mi.Name == "OpenAsAdminMenuItem");
             if (runAsAdminItem == null)
                 return;
 
             string[] extensions = [".exe", ".bat", ".cmd"];
-            var isExecutable =
+            bool isExecutable =
                 SelectedSearchResult.IsFile
                 && extensions.Any(ext =>
                     SelectedSearchResult.FullPathAndFileName.EndsWith(ext, StringComparison.OrdinalIgnoreCase)

@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
@@ -16,6 +16,7 @@ namespace EverythingToolbar.Launcher.Settings
         private readonly string _taskbarShortcutPath = Utils.GetTaskbarShortcutPath();
         private FileSystemWatcher? _watcher;
         private RegistryValueWatcher? _taskbarAlignmentWatcher;
+        private bool? _lastIsTaskbarCenterAligned;
         private readonly WindowsPolicy _windowsPolicy = Ioc.Default.GetRequiredService<WindowsPolicy>();
         private readonly ISettings _settings = Ioc.Default.GetRequiredService<ISettings>();
 
@@ -30,10 +31,16 @@ namespace EverythingToolbar.Launcher.Settings
         private bool _canEnableTaskbarWindow;
 
         [ObservableProperty]
-        private bool _allowLeftAlignment;
+        private List<KeyValuePair<string, string>> _taskbarWindowAlignmentOptions = [];
 
-        public List<KeyValuePair<string, string>> TaskbarWindowAlignmentOptions { get; } =
-        [new(Res.SettingsTaskbarWindowAlignmentLeft, "Left"), new(Res.SettingsTaskbarWindowAlignmentRight, "Right")];
+        [ObservableProperty]
+        private string? _selectedTaskbarWindowAlignment;
+
+        partial void OnSelectedTaskbarWindowAlignmentChanged(string? value)
+        {
+            if (!string.IsNullOrEmpty(value) && _settings.TaskbarWindowAlignment != value)
+                _settings.TaskbarWindowAlignment = value;
+        }
 
         [ObservableProperty]
         private IconItem? _selectedIconItem;
@@ -59,19 +66,19 @@ namespace EverythingToolbar.Launcher.Settings
         [
             new()
             {
-                DisplayName = "Light",
+                DisplayName = Res.SettingsSearchIconLight,
                 IconPath = "pack://siteoforigin:,,,/Icons/Dark.ico",
                 Value = "Icons/Dark.ico",
             },
             new()
             {
-                DisplayName = "Dark",
+                DisplayName = Res.SettingsSearchIconDark,
                 IconPath = "pack://siteoforigin:,,,/Icons/Light.ico",
                 Value = "Icons/Light.ico",
             },
             new()
             {
-                DisplayName = "Blue",
+                DisplayName = Res.SettingsSearchIconBlue,
                 IconPath = "pack://siteoforigin:,,,/Icons/Medium.ico",
                 Value = "Icons/Medium.ico",
             },
@@ -140,9 +147,20 @@ namespace EverythingToolbar.Launcher.Settings
 
         private void UpdateTaskbarWindowAlignment()
         {
-            AllowLeftAlignment = _windowsPolicy.IsTaskbarCenterAligned();
-            if (!AllowLeftAlignment && _settings.TaskbarWindowAlignment == "Left")
-                _settings.TaskbarWindowAlignment = "Right";
+            bool isCenterAligned = _windowsPolicy.IsTaskbarCenterAligned();
+            string effectiveAlignment = TaskbarWindowAlignmentHelper
+                .ResolveEffectiveAlignment(_settings.TaskbarWindowAlignment, isCenterAligned)
+                .ToString();
+
+            if (_lastIsTaskbarCenterAligned != isCenterAligned)
+            {
+                _lastIsTaskbarCenterAligned = isCenterAligned;
+                TaskbarWindowAlignmentOptions = TaskbarWindowAlignmentHelper.GetAvailableOptions(isCenterAligned);
+            }
+
+            SelectedTaskbarWindowAlignment = effectiveAlignment;
+            if (_settings.TaskbarWindowAlignment != effectiveAlignment)
+                _settings.TaskbarWindowAlignment = effectiveAlignment;
         }
 
         private void CreateFileWatcher()

@@ -4,11 +4,13 @@
   xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
   xmlns:app="clr-namespace:EverythingToolbar.App;assembly=EverythingToolbar.App"
   xmlns:appsearch="clr-namespace:EverythingToolbar.App.Search;assembly=EverythingToolbar.App"
+  xmlns:b="clr-namespace:EverythingToolbar.Behaviors"
   xmlns:c="clr-namespace:EverythingToolbar.Converters"
   xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
   xmlns:markup="clr-namespace:EverythingToolbar.Markup"
   xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
   xmlns:properties="clr-namespace:EverythingToolbar.Properties"
+  xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
   d:DesignHeight="300"
   d:DesignWidth="300"
   Loaded="OnLoaded"
@@ -18,47 +20,69 @@
       <ResourceDictionary.MergedDictionaries>
         <ResourceDictionary Source="pack://application:,,,/EverythingToolbar;component/Styles/DetailsView.xaml" />
       </ResourceDictionary.MergedDictionaries>
-      <ContextMenu x:Key="ListViewItemContextMenu" Opened="OnContextMenuOpened">
+      <ContextMenu x:Key="ListViewItemContextMenu" b:MenuAccessKeys.Enabled="True">
         <MenuItem
+          b:MenuAccessKeys.PreferredKey="O"
           Click="Open"
           FontWeight="Bold"
-          Header="{x:Static properties:Resources.ContextMenuOpen}" />
+          Header="{x:Static properties:Resources.ContextMenuOpen}"
+          InputGestureText="Enter" />
         <MenuItem
+          b:MenuAccessKeys.PreferredKey="P"
           Click="OpenFilePath"
           Header="{x:Static properties:Resources.ContextMenuOpenPath}"
-          Icon="&#xE838;" />
+          Icon="&#xE838;"
+          InputGestureText="Ctrl+Enter" />
         <MenuItem
           x:Name="OpenAsAdminMenuItem"
+          b:MenuAccessKeys.PreferredKey="A"
           Click="RunAsAdmin"
           Header="{x:Static properties:Resources.ContextMenuRunAsAdmin}"
-          Icon="&#xE7EF;" />
+          Icon="&#xE7EF;"
+          InputGestureText="Ctrl+Shift+Enter" />
         <MenuItem
+          b:MenuAccessKeys.PreferredKey="W"
           Header="{x:Static properties:Resources.ContextMenuOpenWith}"
           Icon="&#xE7AC;"
-          Loaded="OnOpenWithMenuLoaded">
+          SubmenuOpened="OnOpenWithSubmenuOpened">
           <Separator />
           <MenuItem
+            b:MenuAccessKeys.PreferredKey="C"
             Click="OpenWith"
             Header="{x:Static properties:Resources.ContextMenuOpenWithChooseApp}"
             Icon="&#xE7AC;" />
         </MenuItem>
         <MenuItem
+          b:MenuAccessKeys.PreferredKey="E"
           Click="ShowInEverything"
           Header="{x:Static properties:Resources.ContextMenuShowInEverything}"
-          Icon="&#xF78B;" />
+          Icon="&#xF78B;"
+          InputGestureText="Shift+Enter" />
         <Separator />
-        <MenuItem Click="CopyPathToClipBoard" Header="{x:Static properties:Resources.ContextMenuCopyFullName}" />
-        <MenuItem Click="CopyFileNameToClipboard" Header="{x:Static properties:Resources.ContextMenuCopyFileName}" />
         <MenuItem
+          b:MenuAccessKeys.PreferredKey="F"
+          Click="CopyPathToClipBoard"
+          Header="{x:Static properties:Resources.ContextMenuCopyFullName}"
+          InputGestureText="Ctrl+Shift+C" />
+        <MenuItem
+          b:MenuAccessKeys.PreferredKey="N"
+          Click="CopyFileNameToClipboard"
+          Header="{x:Static properties:Resources.ContextMenuCopyFileName}" />
+        <MenuItem
+          b:MenuAccessKeys.PreferredKey="C"
           Click="CopyFile"
           Header="{x:Static properties:Resources.ContextMenuCopyFile}"
-          Icon="&#xE8C8;" />
+          Icon="&#xE8C8;"
+          InputGestureText="Ctrl+C" />
         <MenuItem
+          b:MenuAccessKeys.PreferredKey="R"
           Click="ShowFileProperties"
           Header="{x:Static properties:Resources.ContextMenuProperties}"
-          Icon="&#xE946;" />
+          Icon="&#xE946;"
+          InputGestureText="Alt+Enter" />
         <Separator />
         <MenuItem
+          b:MenuAccessKeys.PreferredKey="M"
           Click="ShowFileWindowsContextMenu"
           Header="{x:Static properties:Resources.ContextMenuOpenWinContext}"
           Icon="&#xE712;" />
@@ -155,8 +179,29 @@
       VirtualizingPanel.IsVirtualizing="True"
       VirtualizingPanel.ScrollUnit="Item"
       VirtualizingPanel.VirtualizationMode="Recycling" />
-    <Grid
+    <StackPanel
+      x:Name="UnavailableOverlay"
+      Margin="24"
+      HorizontalAlignment="Center"
+      VerticalAlignment="Center"
+      Visibility="Collapsed">
+      <TextBlock
+        HorizontalAlignment="Center"
+        FontSize="15"
+        Foreground="{DynamicResource SearchResultPath}"
+        Text="{x:Static properties:Resources.EverythingNotRunning}"
+        TextAlignment="Center"
+        TextWrapping="Wrap" />
+      <ui:Button
+        Margin="0 12 0 0"
+        Padding="16 7"
+        HorizontalAlignment="Center"
+        Click="OnStartEverythingClicked"
+        Content="{x:Static properties:Resources.StartEverything}" />
+    </StackPanel>
+    <StackPanel
       x:Name="SpinnerOverlay"
+      Margin="24"
       HorizontalAlignment="Center"
       VerticalAlignment="Center"
       IsHitTestVisible="False"
@@ -164,6 +209,7 @@
       <Viewbox
         Width="30"
         Height="30"
+        HorizontalAlignment="Center"
         Stretch="Fill">
         <Path
           Data="M 50,10 A 40,40 0 1 1 90.45,29.55"
@@ -200,6 +246,16 @@
           </Path.Style>
         </Path>
       </Viewbox>
-    </Grid>
+      <TextBlock
+        x:Name="SpinnerStatusText"
+        Margin="0 12 0 0"
+        HorizontalAlignment="Center"
+        FontSize="14"
+        Foreground="{DynamicResource SearchResultPath}"
+        Text="{x:Static properties:Resources.LoadingEverythingDatabase}"
+        TextAlignment="Center"
+        TextWrapping="Wrap"
+        Visibility="Hidden" />
+    </StackPanel>
   </Grid>
 </UserControl>

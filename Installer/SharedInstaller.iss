@@ -67,6 +67,8 @@ var
   IsUpgrade: Boolean;
   SkipInstallTypePage: Boolean;
   ExplorerWasKilled: Boolean;
+  RelaunchLauncher: Boolean;
+  UpdatePid: Integer;
   OrigAutoRestartShell: Cardinal;
 
 function IsLauncherSelected: Boolean;
@@ -79,41 +81,73 @@ begin
   Result := SelectedInstallMode = 1;
 end;
 
+// The app passes /inappupdate=1 when it runs the installer to update itself
+function IsInAppUpdate: Boolean;
+begin
+  Result := ExpandConstant('{param:inappupdate|0}') = '1';
+end;
+
 function IsWindows11OrLater: Boolean;
 begin
   Result := GetWindowsVersion >= $0A0055F0;
 end;
 
-procedure KillAppIfRunning;
+function StopHost(const ImageName: String): Boolean;
 var
   ResultCode: Integer;
+  Args: String;
 begin
-  Exec('taskkill.exe', '/F /IM "{#MyAppExeName}"', '', SW_HIDE, ewWaitUntilTerminated, ResultCode);
+  Args := '/F /IM "' + ImageName + '"';
+  // For in-app updates, only close the initiating host.
+  if UpdatePid > 0 then
+    Args := Args + ' /FI "PID eq ' + IntToStr(UpdatePid) + '"';
+  Result := Exec(ExpandConstant('{sys}\taskkill.exe'), Args, '', SW_HIDE, ewWaitUntilTerminated, ResultCode)
+    and (ResultCode = 0);
 end;
 
 procedure KillExplorerForDeskband;
-var
-  ResultCode: Integer;
 begin
   // Save and disable AutoRestartShell to prevent Windows from auto-restarting Explorer
   if not RegQueryDWordValue(HKLM, 'SOFTWARE\Microsoft\Windows NT\CurrentVersion\Winlogon', 'AutoRestartShell', OrigAutoRestartShell) then
     OrigAutoRestartShell := 1;
   RegWriteDWordValue(HKLM, 'SOFTWARE\Microsoft\Windows NT\CurrentVersion\Winlogon', 'AutoRestartShell', 0);
 
-  Exec('taskkill.exe', '/F /IM explorer.exe', '', SW_HIDE, ewWaitUntilTerminated, ResultCode);
+  if not StopHost('explorer.exe') and (UpdatePid > 0) then
+  begin
+    RegWriteDWordValue(HKLM, 'SOFTWARE\Microsoft\Windows NT\CurrentVersion\Winlogon', 'AutoRestartShell', OrigAutoRestartShell);
+    Exit;
+  end;
   ExplorerWasKilled := True;
   Sleep(1000);
+end;
+
+// Starts a program without the elevation of Setup. Not supported by the uninstaller.
+function StartAsOriginalUser(const Filename: String): Boolean;
+var
+  ResultCode: Integer;
+begin
+  Result := False;
+  try
+    Result := ExecAsOriginalUser(Filename, '', '', SW_SHOWNORMAL, ewNoWait, ResultCode);
+  except
+    Log(GetExceptionMessage);
+  end;
 end;
 
 procedure RestartExplorer;
 var
   ResultCode: Integer;
+  Started: Boolean;
 begin
   if not ExplorerWasKilled then
     Exit;
 
   RegWriteDWordValue(HKLM, 'SOFTWARE\Microsoft\Windows NT\CurrentVersion\Winlogon', 'AutoRestartShell', OrigAutoRestartShell);
-  Exec(ExpandConstant('{win}\explorer.exe'), '', '', SW_SHOWNORMAL, ewNoWait, ResultCode);
+  Started := False;
+  if IsInAppUpdate then
+    Started := StartAsOriginalUser(ExpandConstant('{win}\explorer.exe'));
+  if not Started then
+    Exec(ExpandConstant('{win}\explorer.exe'), '', '', SW_SHOWNORMAL, ewNoWait, ResultCode);
   ExplorerWasKilled := False;
 end;
 
@@ -175,7 +209,7 @@ end;
 
 function InitializeUninstall: Boolean;
 begin
-  KillAppIfRunning;
+  StopHost('{#MyAppExeName}');
   if IsDeskbandInstalled then
     KillExplorerForDeskband;
   Result := True;
@@ -190,8 +224,9 @@ begin
   IsUpgrade := False;
   SkipInstallTypePage := False;
 
-  // If exactly the same version is installed, cancel
-  if IsSameVersionInstalled then
+  // If exactly the same version is installed, cancel. An in-app update is always for an older installation, but
+  // the check could find another one, because all-users and per-user installations can exist side by side.
+  if (not IsInAppUpdate) and IsSameVersionInstalled then
   begin
     SuppressibleMsgBox('EverythingToolbar version {#MyAppVersion} is already installed on this computer.' + #13#10 + #13#10 +
            'Installation will be cancelled.',
@@ -241,7 +276,12 @@ begin
   end;
 
   AddDotNet80DesktopDependency;
-  Result := UninstallWixVersion();
+
+  // Removing a WiX version restarts the computer, which an in-app update must not do
+  if IsInAppUpdate then
+    Result := True
+  else
+    Result := UninstallWixVersion();
 end;
 
 procedure InitializeWizard;
@@ -305,14 +345,36 @@ end;
 function PrepareToInstall(var NeedsRestart: Boolean): String;
 begin
   Result := '';
-  KillAppIfRunning;
-  if IsDeskbandSelected then
-    KillExplorerForDeskband;
+  if IsInAppUpdate then
+  begin
+    UpdatePid := StrToIntDef(ExpandConstant('{param:updatepid|0}'), 0);
+    if UpdatePid <= 0 then
+    begin
+      Result := 'Missing or invalid update process ID.';
+      Exit;
+    end;
+    if IsLauncherSelected then
+      RelaunchLauncher := StopHost('{#MyAppExeName}')
+    else
+      KillExplorerForDeskband;
+    if not (RelaunchLauncher or ExplorerWasKilled) then
+      Result := 'Could not close the running instance of EverythingToolbar.';
+  end
+  else
+  begin
+    StopHost('{#MyAppExeName}');
+    if IsDeskbandSelected then
+      KillExplorerForDeskband;
+  end;
 end;
 
 procedure DeinitializeSetup;
 begin
   RestartExplorer;
+
+  // The app was closed to update it, so bring it back even if the installation failed
+  if RelaunchLauncher then
+    StartAsOriginalUser(ExpandConstant('{app}\{#MyAppExeName}'));
 end;
 
 procedure DeinitializeUninstall;

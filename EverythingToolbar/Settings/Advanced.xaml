@@ -9,8 +9,7 @@
   xmlns:properties="clr-namespace:EverythingToolbar.Properties"
   xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
   Foreground="{DynamicResource TextFillColorPrimaryBrush}"
-  ScrollViewer.CanContentScroll="False"
-  Unloaded="OnUnloaded">
+  ScrollViewer.CanContentScroll="False">
   <i:Interaction.Behaviors>
     <b:Themed Surface="AppWindow" />
   </i:Interaction.Behaviors>
@@ -32,7 +31,7 @@
         BorderBrush="{ui:ThemeResource CardStrokeColorDefaultBrush}"
         BorderThickness="1 1 1 1"
         CornerRadius="8,8,8,8">
-        <StackPanel>
+        <StackPanel x:Name="UpdatePanel">
           <controls:SettingItem Title="{x:Static properties:Resources.SettingsCheckForUpdates}" HelpText="{x:Static properties:Resources.SettingsUpdatesHelp}">
             <controls:SettingItem.SettingContent>
               <StackPanel HorizontalAlignment="Right" Orientation="Horizontal">
@@ -41,23 +40,27 @@
                   Height="24"
                   Margin="0 0 15 0"
                   IsIndeterminate="True"
-                  Visibility="{Binding CheckingForUpdatesVisible, RelativeSource={RelativeSource AncestorType={x:Type Page}}, Converter={c:BoolToVisibilityConverter}}" />
+                  Visibility="{Binding IsBusy, Converter={c:BoolToVisibilityConverter}}" />
                 <ui:Button
-                  Click="OnCheckForUpdatesClicked"
-                  Content="{x:Static properties:Resources.SettingsCheckNow}"
-                  Visibility="{Binding DownloadUpdateButtonVisible, RelativeSource={RelativeSource AncestorType={x:Type Page}}, Converter={c:InvertedBoolToVisibilityConverter}}" />
+                  Command="{Binding PrimaryCommand}"
+                  Content="{Binding PrimaryText}"
+                  Visibility="{Binding IsBusy, Converter={c:InvertedBoolToVisibilityConverter}}" />
                 <ui:Button
-                  Click="OnDownloadUpdateClicked"
-                  Content="{x:Static properties:Resources.SettingsDownloadLatestVersion}"
-                  Visibility="{Binding DownloadUpdateButtonVisible, RelativeSource={RelativeSource AncestorType={x:Type Page}}, Converter={c:BoolToVisibilityConverter}}" />
-                <ui:ToggleSwitch Margin="15 0 0 0" IsChecked="{Binding Settings.IsUpdateNotificationsEnabled, Mode=TwoWay}" />
+                  Margin="8 0 0 0"
+                  Command="{Binding SecondaryCommand}"
+                  Content="{Binding SecondaryText}"
+                  Visibility="{Binding ShowSecondaryInSettings, Converter={c:BoolToVisibilityConverter}}" />
+                <ui:ToggleSwitch Margin="15 0 0 0" IsChecked="{Binding Settings.IsUpdateNotificationsEnabled, RelativeSource={RelativeSource AncestorType={x:Type Page}}, Mode=TwoWay}" />
               </StackPanel>
             </controls:SettingItem.SettingContent>
           </controls:SettingItem>
           <ui:InfoBar
-            Name="NoUpdatesInfoBar"
-            IsOpen="{Binding NoUpdatesBannerOpen, RelativeSource={RelativeSource AncestorType={x:Type Page}}, Mode=TwoWay}"
-            Message="{x:Static properties:Resources.SettingsLatestVersionMessage}" />
+            Margin="0 15 0 0"
+            IsClosable="{Binding CanDismissStatus}"
+            IsOpen="{Binding HasStatus, Mode=TwoWay}"
+            Message="{Binding StatusText}"
+            Severity="{Binding Severity}"
+            Visibility="{Binding HasStatus, Converter={c:BoolToVisibilityConverter}}" />
         </StackPanel>
       </Border>
       <ui:TextBlock
